@@ -84,6 +84,13 @@ work. Spawn an independent copy from the repo root:
 This creates `../<name>/` (a sibling of this repo), runs `pnpm install`, and
 `git init`s it. Then `cd ../<name> && pnpm dev` and build in `src/pages/Home.tsx`.
 
+## Changelog
+
+`/changelog` ([_template/src/pages/Changelog.tsx](_template/src/pages/Changelog.tsx))
+tells the story of Project-Base in chapters, newest first. When a round of work
+lands here, add to the top chapter (or start a new one): a few sentences on why,
+then the changes with their commit hashes.
+
 ## Updating existing sketches
 
 Template changes reach existing sketches through `pnpm sync-base`, run inside the

@@ -32,6 +32,28 @@ files above. If that's impossible, the fix belongs in Project-Base, so say so.
 
 ## Working rules
 
+### Use the system; don't fork it
+
+- **Build with the core components.** Before writing any control or surface,
+  check `src/components/ui/` (and `/inputs`). If the closest component can't do
+  what's needed, extend that component with an opt-in prop that leaves existing
+  uses unchanged, then use it. Never hand-build a parallel slider, toggle,
+  picker or card: each one-off drifts from the system and misses its fixes.
+  That includes previews and examples: show the real Button, not a pill styled
+  to look like one.
+- **When nothing in the core set fits, add a core component**
+  (`src/components/ui/`, shown on `/inputs`), not a one-off in a page. Don't
+  swap the interaction a reference uses for a different one just because the
+  system has something nearby; if you think another control is better, say so
+  and ask.
+- **Don't invent design choices.** Presets, palettes, names and defaults come
+  from the design system's tokens or the library's own defaults. If a choice
+  isn't covered, ask, or label it a placeholder; don't present a guess as the
+  system's.
+- **Mirroring a reference means its behavior, checked.** Find out what the
+  reference actually does before copying it (a demo can show an effect its
+  copied code doesn't produce), and say where ours differs.
+
 ### Build only what was asked
 
 - Build the thing requested and nothing around it: no extra views, dashboards,
@@ -64,10 +86,11 @@ files above. If that's impossible, the fix belongs in Project-Base, so say so.
 ### When something goes wrong
 
 When a mistake gets fixed, write the lesson down in one line so it doesn't
-happen again. A lesson about this sketch goes in the sketch's `CLAUDE.md` under
-**Lessons**. A lesson about the shared system goes in Project-Base's
-`_template/CLAUDE.base.md`, so every sketch gets it on the next sync. Say which
-you did.
+happen again. **A correction from the user is a lesson even when they don't say
+"add a rule"**: in the same turn, before moving on, write it down and tell them
+where it went. A lesson about this sketch goes in the sketch's `CLAUDE.md`
+under **Lessons**. A lesson about the shared system goes in Project-Base's
+`_template/CLAUDE.base.md`, so every sketch gets it on the next sync.
 
 ### Building from a reference
 
@@ -128,6 +151,14 @@ preview.
   sync again.
 - A sketch from before the sync existed adopts it once:
   `node ../Project-Base/_template/scripts/sync-base.mjs --adopt`.
+- **At session start** a hook runs `pnpm sync-base --check` and says when
+  Project-Base has updates. Offer to sync before substantial work.
+- **A fix to a base file made in a sketch** (say, extending a core component)
+  goes back with `pnpm sync-base --promote <file>`, which copies it into
+  Project-Base for the user to commit and push. Every sketch then gets it on
+  its next sync.
+- A sketch's `CLAUDE.base.md` can't be edited (a hook refuses): shared lessons go
+  in Project-Base's copy.
 
 ## Stack and conventions
 
@@ -161,6 +192,11 @@ installed, check [the reach-for table](#not-installed-reach-for-these-first).
 - **`cn()` must know every custom type utility.** tailwind-merge treats an
   unknown `text-*` as a color and drops it beside a real color. Register any new
   type utility in `src/lib/utils.ts`.
+- **Write Tailwind classes out in full.** Tailwind only generates classes it
+  finds literally in the source, so a class assembled at runtime
+  (`` `bg-${color}` ``) silently does nothing. Theme colors are also inlined
+  rather than emitted as variables, so `var(--color-…)` can be undefined at
+  runtime. Map each option to its full class string instead.
 - The scale is tuned per sketch on `/foundations` (shared base values),
   `/typography` and `/spacing`, then baked with **Copy CSS**. Fonts: DM Sans
   and DM Mono by default (`font-mono`, never a hardcoded mono stack); any
@@ -207,6 +243,14 @@ outside it:
   `<Squircle>`/`<Card>`, which puts a `drop-shadow` filter on a wrapper. Use
   `<SquircleShadow>` when you can't pass the prop. A new component that needs
   elevation exposes a `shadow` prop the same way.
+- **Gradient borders:** pass `gradientBorder` to any component: `true` for
+  `gradient-border-plugin`'s own default, or the plugin's classes
+  (`gradient-border-to-tl gradient-border-from-white-100 …`; the adjuster on
+  `/demos` builds the string). `withGradientBorder(className, value)` does the
+  same for your own element. The ring is a masked `::before` inside the box, so
+  it survives the clip but needs the matching `rounded-*`, takes the element's
+  `::before`, and replaces the `inset-ring` outline. A new component exposes the
+  prop the same way.
 - Don't animate `border-radius` on a squircled element.
 - `backdrop-filter` can't see through a clipped or filtered parent: keep
   progressive blurs outside squircled elements.
@@ -253,6 +297,13 @@ expected and doesn't count as editing a base file.
   in when the fade ends. Animate glass with `transform` only; to fade it, fade
   its children, not the glass; to hand off, cross-fade the other element and
   flip the glass with `visibility`.
+- **Icons that change on state morph.** When an icon swaps (copy → check,
+  play ↔ pause, menu ↔ x, eye ↔ eye-off), render `<MorphIcon>` from
+  `@/components/ui/morph-icon` with data from `ICON_NODES` (`@/lib/icon-nodes`);
+  add a missing icon there, wrapping Tabler's `*Filled` icons in `filled()` (their
+  data has no fill, so they'd morph as outlines). morphicons reads icon
+  geometry, not React components. The wrapper already honors reduced motion and uses our spring.
+  Static icons stay plain Tabler components.
 - **slot-text** has no reduced-motion handling: gate it on `useReducedMotion()`.
   NumberFlow and Torph (`respectReducedMotion`) handle it themselves.
 - **agentation** (dev-only, `Ctrl+Shift+F`): the user drops annotations on
@@ -324,7 +375,8 @@ row when you recommend one that isn't here. Installing one means adding its
 
 `/colors` (tokens + Ramp Studio), `/foundations` (fluid base values), `/typography`,
 `/spacing`, `/motion`, `/breakpoints`, `/grid`, `/clamp`, `/inputs` (shipping
-inputs vs dialkit controls, with every control type wired), `/icons`, `/demos`.
+inputs vs dialkit controls, with every control type wired), `/icons`, `/demos`,
+`/changelog` (how Project-Base got here).
 They always show the nav; a sketch's own pages show it only when
 `SHOW_SKETCH_NAV` is `true` in `src/sketch-routes.tsx` (spawns set it `false`).
 Dialkit stays hidden until a sketch calls `useDialKit`.

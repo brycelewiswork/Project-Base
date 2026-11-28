@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { AngleDial } from "@/components/ui/angle-dial"
 import { Slider } from "@/components/ui/slider"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Toggle } from "@/components/ui/toggle"
@@ -98,6 +99,7 @@ export function Inputs() {
       <TabsDemo />
       <CommandDemo />
       <SliderDemo />
+      <AngleDialDemo />
 
       {/* ── Tuning controls ──────────────────────────────────────────────── */}
 
@@ -291,6 +293,21 @@ function SliderDemo() {
         <Code>value</Code> and <Code>onValueChange</Code> are arrays — a range slider is the same
         component with two entries.
       </Note>
+    </Section>
+  )
+}
+
+function AngleDialDemo() {
+  const [deg, setDeg] = useState(315)
+  return (
+    <Section
+      title="AngleDial"
+      description="A direction, picked on a round dial: drag or click to point it, arrow keys to step (Shift for 15°). Continuous by default; pass step={45} to snap to the eight compass directions."
+    >
+      <Row>
+        <AngleDial value={deg} onValueChange={setDeg} aria-label="Angle" />
+        <Readout>{deg}°</Readout>
+      </Row>
     </Section>
   )
 }

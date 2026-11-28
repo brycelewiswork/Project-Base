@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils"
 import {
   Squircle,
   SquircleShadow,
+  withGradientBorder,
+  type GradientBorderProp,
   radiusForButtonSize,
   type SquircleShadowKey,
 } from "@/components/squircle"
@@ -56,15 +58,18 @@ function Button({
   variant = "default",
   size = "default",
   shadow,
+  gradientBorder,
   ...props
 }: ButtonPrimitive.Props &
   VariantProps<typeof buttonVariants> & {
     shadow?: boolean | SquircleShadowKey | string
+    /** Gradient border: `true` for the plugin's default, or plugin classes. */
+    gradientBorder?: GradientBorderProp
   }) {
   const button = (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={withGradientBorder(cn(buttonVariants({ variant, size, className })), gradientBorder)}
       render={(htmlProps) => (
         <Squircle
           as="button"

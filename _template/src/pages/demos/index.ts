@@ -30,6 +30,8 @@ import slotText from "./slot-text"
 import atropos from "./atropos"
 import blossomCarousel from "./blossom-carousel"
 import dndKit from "./dnd-kit"
+import gradientBorder from "./gradient-border"
+import morphicons from "./morphicons"
 
 export type DemoGroup = {
   /** Anchor id, used in the URL hash (`/demos#motion`). */
@@ -47,12 +49,12 @@ export type DemoGroup = {
  * demo list both render from this. Order = render order.
  */
 export const DEMO_GROUPS: DemoGroup[] = [
-  { id: "surface", label: "Shape and surface", demos: [squircle, progressiveBlur] },
+  { id: "surface", label: "Shape and surface", demos: [squircle, gradientBorder, progressiveBlur] },
   { id: "color", label: "Color", demos: [colorThief, colorEditor] },
   {
     id: "motion",
     label: "Motion",
-    demos: [motion, gsap, motionPrimitives, numberFlow, torph, slotText, atropos],
+    demos: [motion, gsap, motionPrimitives, morphicons, numberFlow, torph, slotText, atropos],
   },
   {
     id: "inputs",

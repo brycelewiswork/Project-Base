@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node _template/scripts/hooks/lesson-reminder.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

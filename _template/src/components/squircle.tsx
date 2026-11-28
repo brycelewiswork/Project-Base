@@ -1,4 +1,5 @@
 import * as React from "react"
+import { cn } from "@/lib/utils"
 import {
   generateClipPath,
   getLayoutSize,
@@ -182,6 +183,44 @@ export const SQUIRCLE_SHADOW = {
 
 export type SquircleShadowKey = keyof typeof SQUIRCLE_SHADOW
 
+// ---------------------------------------------------------------------------
+// Gradient borders (gradient-border-plugin)
+//
+// The plugin paints a masked `::before` ring inside the element's box, rounded
+// by `border-radius: inherit` — so, like `inset-ring`, it survives the squircle
+// clip and needs the matching `rounded-*` class. Components expose it as a
+// `gradientBorder` prop, the same shape as `shadow`.
+// ---------------------------------------------------------------------------
+
+/**
+ * What `gradientBorder={true}` draws: the plugin's own default (black at 15%
+ * fading to transparent, top to bottom), with white at 15% in dark mode so it
+ * still reads on dark surfaces.
+ */
+const DEFAULT_GRADIENT_BORDER = "gradient-border dark:gradient-border-from-white-15"
+
+/**
+ * `true` for the plugin's default, or the plugin's own classes, e.g.
+ * `"gradient-border-2 gradient-border-to-r gradient-border-from-blue-400 gradient-border-to-teal-400"`.
+ */
+export type GradientBorderProp = boolean | string
+
+// The plugin sets `position: relative` on the element; these keep a positioned
+// component (a fixed dialog, an absolute popup) where it was.
+const KEEP_POSITION: Record<string, string> = { fixed: "!fixed", absolute: "!absolute", sticky: "!sticky" }
+
+/**
+ * `className` with a gradient border added. Drops the component's `inset-ring`
+ * outline so the two don't stack (focus rings are untouched).
+ */
+export function withGradientBorder(className: string, value: GradientBorderProp | undefined): string {
+  if (!value) return className
+  let border: string = value === true ? DEFAULT_GRADIENT_BORDER : value
+  if (!/(^|\s)gradient-border(-[1-4])?(\s|$)/.test(border)) border = `gradient-border ${border}`
+  const position = className.match(/(?:^|\s)(fixed|absolute|sticky)(?:\s|$)/)?.[1]
+  return cn(className, "inset-ring-0", border, position && KEEP_POSITION[position])
+}
+
 export const SQUIRCLE_RADIUS = {
   sm: 6,
   md: 8,
@@ -211,6 +250,8 @@ type SquircleProps = SquircleOptions & {
   shadow?: SquircleShadowProp
   /** Class applied to the outer shadow wrapper (only used when `shadow`). */
   shadowClassName?: string
+  /** Gradient border: `true` for the plugin's default, or plugin classes. */
+  gradientBorder?: GradientBorderProp
   // Allow any additional HTML/data attributes through.
   [key: string]: unknown
 }
@@ -238,6 +279,7 @@ export const Squircle = React.forwardRef<HTMLElement, SquircleProps>(
       curve,
       shadow,
       shadowClassName,
+      gradientBorder,
       ...rest
     } = props
     // The open index signature on SquircleProps widens destructured fields to
@@ -277,7 +319,11 @@ export const Squircle = React.forwardRef<HTMLElement, SquircleProps>(
     // `As` is polymorphic and receives arbitrary pass-through props.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const Tag = As as any
-    const inner = <Tag ref={refCallback} {...rest} />
+    const className = withGradientBorder(
+      (rest.className as string | undefined) ?? "",
+      gradientBorder as GradientBorderProp | undefined,
+    )
+    const inner = <Tag ref={refCallback} {...rest} className={className || undefined} />
     if (!filterValue) return inner
     // `filter` doesn't apply to `display: contents` elements, so the wrapper
     // has to take up box. Default to `inline-block` so it doesn't force

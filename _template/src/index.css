@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Gradient borders: `gradient-border-*` utilities. Components expose them as a
+   `gradientBorder` prop (see withGradientBorder in components/squircle.tsx). */
+@import "gradient-border-plugin";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/dm-sans/opsz";
 @import "@fontsource/dm-mono/400.css";
