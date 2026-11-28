@@ -1,8 +1,8 @@
 # Design intent
 
 This is the **taste document** for project-base sketches. It captures the
-*why* and the *feel* — the personality CLAUDE.md's choices are pointed at.
-For the *what* (stack, tokens, conventions) read [CLAUDE.md](CLAUDE.md). For
+*why* and the *feel* — the personality CLAUDE.base.md's choices are pointed at.
+For the *what* (stack, tokens, conventions) read [CLAUDE.base.md](CLAUDE.base.md). For
 the live, browsable token catalog, run `npm run dev` and visit `/colors`,
 `/typography`, `/motion`, `/spacing`, and `/breakpoints`.
 
@@ -127,7 +127,7 @@ Two spring families exist for a reason.
 These sketches are control-heavy — a dialkit panel (or a hand-built one) sitting
 next to a canvas, a shader, a live preview. A panel is a design surface with its
 own taste, and it's where AI-built tools usually feel generic. Rules below are
-framed around [dialkit](CLAUDE.md) (`useDialKit`) but apply to any control UI.
+framed around [dialkit](CLAUDE.base.md) (`useDialKit`) but apply to any control UI.
 
 **Structure by what's edited, not by control type.**
 
@@ -226,7 +226,7 @@ exception: keep them textless, tokenized, bound to state, and out of any export.
 
 ### The control catalog — reach for which
 
-Our dialkit is forked into the template ([src/components/dialkit](CLAUDE.md)) and
+Our dialkit is forked into the template ([src/components/dialkit](src/components/dialkit)) and
 extended with richer control types. Pick by the *value's shape*; the config is what
 you pass to `useDialKit("Panel", { … })`.
 

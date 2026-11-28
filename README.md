@@ -76,7 +76,7 @@ pnpm dev
 ```
 
 Build in `src/pages/Home.tsx` — that's your canvas. See `_template/README.md` and
-`_template/CLAUDE.md` (loaded automatically by Claude Code) for the design-system
+`_template/CLAUDE.base.md` (loaded automatically by Claude Code through each sketch's CLAUDE.md) for the design-system
 conventions.
 
 ### Flags
@@ -121,7 +121,7 @@ browser bundle or git — `.env.local` is gitignored.
 - **vgpu** — WebGPU/WGSL, the same shader in the browser and headless Node
 
 See `_template/README.md` for the full inventory (charts, shaders, dialkit,
-color extraction, and more) and `_template/CLAUDE.md` for conventions.
+color extraction, and more) and `_template/CLAUDE.base.md` for conventions.
 
 ## Layout
 
@@ -158,6 +158,6 @@ Edit anything under `_template/` directly. Common changes:
 - `pnpm add <pkg>` inside `_template/` to add a library to every future sketch
 - `pnpm dlx shadcn@latest add <component>` to bake more shadcn components in
 - Edit `_template/src/pages/` or `_template/src/App.tsx` to change the starter layout
-- Update `_template/CLAUDE.md` to change the context Claude sees inside spawned projects
+- Update `_template/CLAUDE.base.md` to change the context Claude sees inside spawned projects; `pnpm sync-base` carries it to existing sketches
 
 Commit changes to lock them into the source of truth.

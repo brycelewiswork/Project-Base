@@ -1,0 +1,10 @@
+/* ---------------------------------------------------------------------------
+   Sketch-owned. `pnpm sync-base` never overwrites this file. It loads after
+   the base stylesheet (index.css), so it's where this sketch:
+     - overrides tokens:  :root { --font-sans: …; }  .dark { --surface: …; }
+     - imports its own CSS:  @import "./ios.css";
+     - adds global styles the base doesn't have.
+   Don't edit index.css for sketch-specific looks; the next sync would skip it
+   (and report it) instead of bringing the upgrade in.
+   To use Tailwind's @apply here, add:  @reference "./index.css";
+   --------------------------------------------------------------------------- */

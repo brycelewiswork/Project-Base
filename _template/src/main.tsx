@@ -1,6 +1,6 @@
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
-import { BrowserRouter } from "react-router-dom"
+import { BrowserRouter, HashRouter } from "react-router-dom"
 import { ThemeProvider } from "next-themes"
 import { MotionConfig } from "motion/react"
 import { Toaster } from "@/components/ui/sonner"
@@ -12,6 +12,15 @@ import { initFluidSystem } from "@/lib/fluid"
 import { initColorSystem } from "@/lib/colors"
 import "./index.css"
 import "@/components/dialkit/theme.css"
+// Sketch-owned overrides load last, so they win over the base tokens.
+import "./sketch.css"
+
+// Base-owned (updated by `pnpm sync-base`). Sketch routes live in
+// src/sketch-routes.tsx and sketch styles in src/sketch.css.
+
+// Clean URLs at the site root; hash URLs when served from a sub-path with no
+// server rewrite, so deep links and refreshes still work.
+const Router = import.meta.env.BASE_URL === "/" ? BrowserRouter : HashRouter
 
 initFluidSystem()
 initColorSystem()
@@ -27,13 +36,13 @@ createRoot(document.getElementById("root")!).render(
           those components check useReducedMotion() themselves, and index.css carries
           the CSS half. */}
       <MotionConfig reducedMotion="user">
-        <BrowserRouter>
+        <Router>
           <App />
           <Toaster position="top-right" />
           <DialRoot position="top-right" />
           {import.meta.env.DEV && <Agentation endpoint="http://localhost:4747" />}
           {import.meta.env.DEV && <PerfHud />}
-        </BrowserRouter>
+        </Router>
       </MotionConfig>
     </ThemeProvider>
   </StrictMode>,

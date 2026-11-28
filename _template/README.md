@@ -92,7 +92,7 @@ Once your project is spawned:
    - Motion: `import { SPRING, EASE, DURATION } from "@/lib/motion"`. See `/motion` for presets.
    - Shadows: `shadow="sm"` on `<Card>` or `<Squircle>`. See Demos for examples.
 4. **Add pages** in `src/pages/` and register routes in `src/routes.tsx`
-5. **Add shadcn components** with `pnpm dlx shadcn@latest add <name>`, then restyle (see CLAUDE.md for the checklist)
+5. **Add shadcn components** with `pnpm dlx shadcn@latest add <name>`, then restyle (see CLAUDE.base.md for the checklist)
 6. **Tune live with dialkit** — `useDialKit("Panel", { … })` floats a control panel over your sketch; bake settled values back into tokens
 
 ## Design system architecture
@@ -140,7 +140,7 @@ vite-plugins/
 - **Color is OKLCH throughout**: every token is authored as `oklch()`. Hex appears only at export, gamut-mapped.
 - **Dark mode**: Toggle via the nav menu. Theme-aware tokens (surfaces, labels, strokes, fills, accent colors) switch automatically. Use `dark:` prefix only for static-value tokens like the neutral scale.
 - **One source of truth**: Every shared pattern lives in a component (`PageLayout.tsx`, `DemoSection.tsx`, `_template.tsx`). Change the component, every page updates.
-- **Foundational files are library code**: the token, fluid, color, and measurement modules are protected — `pnpm check:vendored` prints the list. Don't rewrite them casually; see CLAUDE.md.
+- **Foundational files are library code**: the token, fluid, color, and measurement modules are protected — `pnpm check:vendored` prints the list. Don't rewrite them casually; see CLAUDE.base.md.
 
 ## Commands
 

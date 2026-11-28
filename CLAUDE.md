@@ -84,11 +84,21 @@ work. Spawn an independent copy from the repo root:
 This creates `../<name>/` (a sibling of this repo), runs `pnpm install`, and
 `git init`s it. Then `cd ../<name> && pnpm dev` and build in `src/pages/Home.tsx`.
 
+## Updating existing sketches
+
+Template changes reach existing sketches through `pnpm sync-base`, run inside the
+sketch. It takes the new base version of every file the sketch hasn't changed and
+leaves the rest alone (details in `_template/CLAUDE.base.md` → Syncing with the
+base). Sketches spawned before the sync existed adopt it once, from their own
+folder: `node ../Project-Base/_template/scripts/sync-base.mjs --adopt`. Sync
+pulls from GitHub, so push template changes before syncing sketches to them (or
+pass `--from ../Project-Base` to use the local copy).
+
 ## Where the real docs live
 
 - **`README.md`** — human-facing getting-started and overview.
 - **`_template/README.md`** — what's inside the template: design-system pages,
   the full library inventory, commands.
-- **`_template/CLAUDE.md`** — the full conventions for *building* sketches (design
+- **`_template/CLAUDE.base.md`** — the full conventions for *building* sketches (design
   tokens, squircles, motion, performance). It loads automatically when you work
   inside `_template/` or a spawned sketch — read it before writing sketch code.
