@@ -13,7 +13,7 @@
  *   - New in the base          → add it.
  *
  * The files a sketch is meant to make its own (Home, sketch-routes.tsx,
- * sketch.css, vite.sketch.ts, README, CLAUDE.md) follow the same rule, so once the sketch edits
+ * sketch.css, sketch.config.ts, vite.sketch.ts, README, CLAUDE.md) follow the same rule, so once the sketch edits
  * them they're never overwritten.
  *
  * "Since it last synced" comes from `.base-lock.json`, which records a
@@ -75,6 +75,7 @@ const SKETCH_OWNED = new Set([
   "src/pages/Home.tsx",
   "src/sketch-routes.tsx",
   "src/sketch.css",
+  "src/sketch.config.ts",
   "vite.sketch.ts",
   "README.md",
   "CLAUDE.md",

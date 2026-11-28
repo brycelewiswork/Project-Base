@@ -10,13 +10,15 @@ import { PerfHud } from "@/components/ui/perf-hud"
 import App from "./App"
 import { initFluidSystem } from "@/lib/fluid"
 import { initColorSystem } from "@/lib/colors"
+import { SKETCH_CONFIG } from "./sketch.config"
 import "./index.css"
 import "@/components/dialkit/theme.css"
 // Sketch-owned overrides load last, so they win over the base tokens.
 import "./sketch.css"
 
 // Base-owned (updated by `pnpm sync-base`). Sketch routes live in
-// src/sketch-routes.tsx and sketch styles in src/sketch.css.
+// src/sketch-routes.tsx, sketch styles in src/sketch.css, and the dev-overlay
+// switches in src/sketch.config.ts.
 
 // Clean URLs at the site root; hash URLs when served from a sub-path with no
 // server rewrite, so deep links and refreshes still work.
@@ -40,8 +42,8 @@ createRoot(document.getElementById("root")!).render(
           <App />
           <Toaster position="top-right" />
           <DialRoot position="top-right" />
-          {import.meta.env.DEV && <Agentation endpoint="http://localhost:4747" />}
-          {import.meta.env.DEV && <PerfHud />}
+          {import.meta.env.DEV && SKETCH_CONFIG.agentation && <Agentation endpoint="http://localhost:4747" />}
+          {import.meta.env.DEV && SKETCH_CONFIG.perfHud && <PerfHud />}
         </Router>
       </MotionConfig>
     </ThemeProvider>

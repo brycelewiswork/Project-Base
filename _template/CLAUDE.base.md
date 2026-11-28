@@ -19,6 +19,7 @@ stay untouched, so every file is one of two kinds:
   - `src/pages/Home.tsx` and any page you add
   - `src/sketch-routes.tsx` — your routes, and `SHOW_SKETCH_NAV`
   - `src/sketch.css` — token overrides (`:root { --font-sans: … }`), extra CSS imports, global styles
+  - `src/sketch.config.ts` — switches for the dev overlays (agentation, Perf HUD)
   - `vite.sketch.ts` — extra Vite plugins and config
   - `CLAUDE.md`, `README.md`, and any file the template doesn't have
 - **Base files** — everything else (`routes.tsx`, `main.tsx`, `index.css`,
@@ -247,6 +248,11 @@ expected and doesn't count as editing a base file.
   `gpu.dispose()`, or strict mode leaks a device per remount. **`pnpm build`
   does not validate WGSL**: a broken shader builds clean and renders black.
   Run `pnpm check:shaders` after touching any `.wgsl`.
+- **Liquid glass** (`<LiquidGlass>`): `backdrop-filter` refracts nothing while
+  any ancestor has `opacity < 1` (or `filter`, `clip-path`, `mask`), then snaps
+  in when the fade ends. Animate glass with `transform` only; to fade it, fade
+  its children, not the glass; to hand off, cross-fade the other element and
+  flip the glass with `visibility`.
 - **slot-text** has no reduced-motion handling: gate it on `useReducedMotion()`.
   NumberFlow and Torph (`respectReducedMotion`) handle it themselves.
 - **agentation** (dev-only, `Ctrl+Shift+F`): the user drops annotations on
