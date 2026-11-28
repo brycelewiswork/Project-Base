@@ -21,7 +21,6 @@ import htmlInCanvas from "./html-in-canvas"
 import shaders from "./shaders"
 import vgpu from "./vgpu"
 import colorEditor from "./color-editor"
-import dialkit from "./dialkit"
 import agentation from "./agentation"
 import perfHud from "./perf-hud"
 import canvasToolbar from "./canvas-toolbar"
@@ -36,7 +35,10 @@ export type DemoGroup = {
   /** Anchor id, used in the URL hash (`/demos#motion`). */
   id: string
   label: string
+  /** Libraries with a live demo on this page. */
   demos: DemoEntry[]
+  /** Libraries in this category without a demo here: foundations, or ones with their own page. */
+  others?: DemoEntry[]
 }
 
 /**
@@ -55,30 +57,48 @@ export const DEMO_GROUPS: DemoGroup[] = [
   {
     id: "inputs",
     label: "Inputs and controls",
-    demos: [select, combobox, toggleGroup, tabs, dialkit, dndKit, blossomCarousel],
+    demos: [select, combobox, toggleGroup, tabs, dndKit, blossomCarousel],
+    others: [
+      { lib: "dialkit", role: "tuning panel, every control on its own page", href: "/inputs" },
+      { lib: "shadcn/ui", role: "component source" },
+      { lib: "Base UI", role: "headless primitives" },
+    ],
   },
   { id: "charts", label: "Data and charts", demos: [recharts, visx] },
   { id: "text", label: "Text", demos: [pretext, skeleton] },
-  { id: "rendering", label: "Rendering", demos: [shaders, vgpu, htmlInCanvas, canvasToolbar] },
-  { id: "app", label: "App plumbing", demos: [router, zustand, sonner] },
+  {
+    id: "rendering",
+    label: "Rendering",
+    demos: [shaders, vgpu, htmlInCanvas, canvasToolbar],
+    others: [
+      { lib: "three", role: "3D / WebGL" },
+      { lib: "react-three-fiber", role: "React renderer for three" },
+      { lib: "drei", role: "r3f helpers" },
+      { lib: "react-three-postprocessing", role: "post effects" },
+      { lib: "use-shader-fx", role: "shader effect hooks" },
+    ],
+  },
+  {
+    id: "app",
+    label: "App plumbing",
+    demos: [router, zustand, sonner],
+    others: [
+      { lib: "next-themes", role: "light and dark mode" },
+      { lib: "react-use-measure", role: "element size hook" },
+    ],
+  },
   { id: "dev", label: "Dev tools", demos: [agentation, perfHud] },
-]
-
-/** Also in the stack, with no live demo by design. Listed at the bottom of the page. */
-export const INFRASTRUCTURE: DemoEntry[] = [
-  { lib: "Vite 8", role: "bundler" },
-  { lib: "React 19", role: "ui" },
-  { lib: "TypeScript", role: "types" },
-  { lib: "Tailwind v4", role: "css" },
-  { lib: "shadcn/ui", role: "components" },
-  { lib: "Base UI", role: "headless primitives" },
-  { lib: "next-themes", role: "light/dark" },
-  { lib: "react-use-measure", role: "size hook" },
-  { lib: "three", role: "3D / WebGL" },
-  { lib: "react-three-fiber", role: "R3F renderer" },
-  { lib: "drei", role: "R3F helpers" },
-  { lib: "react-three-postprocessing", role: "post FX" },
-  { lib: "use-shader-fx", role: "FX hooks" },
+  {
+    id: "foundation",
+    label: "Foundation",
+    demos: [],
+    others: [
+      { lib: "Vite 8", role: "bundler and dev server" },
+      { lib: "React 19", role: "UI" },
+      { lib: "TypeScript 7", role: "types" },
+      { lib: "Tailwind v4", role: "styling" },
+    ],
+  },
 ]
 
 /** Every entry with a live demo, flattened in render order. */

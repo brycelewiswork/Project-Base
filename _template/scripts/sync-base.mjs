@@ -22,8 +22,8 @@
  * so dependencies the sketch added, removed or pinned are left as they are.
  *
  * After applying, it runs `pnpm install`, `pnpm lint` and `pnpm build`. If they
- * pass and the sketch's git tree was clean, it commits the result as one
- * "Sync base to <commit>" commit. If they fail, the changes stay uncommitted.
+ * pass, it commits the files it touched as one "Sync base to <commit>" commit.
+ * If they fail, the changes stay uncommitted.
  *
  * Usage (from the sketch's folder):
  *   pnpm sync-base                       pull the latest template from GitHub
@@ -35,6 +35,9 @@
  * from the sketch's folder, with a local Project-Base clone (its git history
  * tells the script which of the sketch's files are untouched template files):
  *   node ../Project-Base/_template/scripts/sync-base.mjs --adopt
+ *
+ * Uncommitted work in the sketch is left alone: files with open edits count as
+ * changed, and the commit includes only the files the sync touched.
  *
  * Other flags: --no-verify (skip lint/build), --no-commit, --allow-dirty,
  * --repo owner/name. `--init --from <dir>` writes a fresh lock; new-project
@@ -693,9 +696,19 @@ async function main() {
 
   const dryRun = flag("dry-run")
   const isRepo = Boolean(tryGit(sketchDir, ["rev-parse", "--is-inside-work-tree"]))
-  const dirtyBefore = isRepo && Boolean(tryGit(sketchDir, ["status", "--porcelain"]))
-  if (dirtyBefore && !dryRun && !flag("allow-dirty")) {
-    die("this sketch has uncommitted changes. Commit or stash them first (or pass --allow-dirty), so the sync lands as its own commit.")
+  // Uncommitted work is fine: files with open edits count as changed by the
+  // sketch, so the sync never writes to them, and the commit includes only the
+  // files the sync touched. The exception is the files the sync itself
+  // rewrites, which would mix your edits into the sync commit.
+  const dirtyPaths = isRepo
+    ? (tryGit(sketchDir, ["status", "--porcelain", "--untracked-files=no"]) ?? "")
+        .split("\n")
+        .filter(Boolean)
+        .map((l) => l.slice(3).replace(/^"|"$/g, ""))
+    : []
+  const blocking = dirtyPaths.filter((p) => ["package.json", "pnpm-lock.yaml", LOCK_FILE].includes(p))
+  if (blocking.length && !dryRun && !flag("allow-dirty")) {
+    die(`uncommitted edits to ${blocking.join(", ")}. Commit or stash those first; the sync rewrites them.`)
   }
 
   const adoptFrom = from ?? (adopt && existsSync(resolve(sketchDir, "..", "Project-Base")) ? resolve(sketchDir, "..", "Project-Base") : undefined)
@@ -801,8 +814,18 @@ async function main() {
       }
       process.exit(1)
     }
-    if (isRepo && !dirtyBefore && !flag("no-commit")) {
-      git(sketchDir, ["add", "-A"])
+    if (isRepo && !flag("no-commit")) {
+      // Commit only what the sync touched; any other open work stays as it was.
+      const touched = [
+        ...plan.add.map((f) => f.path),
+        ...plan.update.map((f) => f.path),
+        ...plan.seed.map((f) => f.path),
+        ...plan.remove,
+        "package.json",
+        "pnpm-lock.yaml",
+        LOCK_FILE,
+      ]
+      git(sketchDir, ["add", "-A", "--", ...touched])
       const body = [
         `Sync base to ${source.repo}@${short}`,
         "",
@@ -812,10 +835,11 @@ async function main() {
         ...(pkgPlan.changes.length ? ["", "Dependencies:", ...pkgPlan.changes.map((c) => `  ${c}`)] : []),
         ...(plan.modified.length ? ["", "Kept (changed in this sketch):", ...plan.modified.map((m) => `  ${m}`)] : []),
       ].join("\n")
-      git(sketchDir, ["commit", "-q", "-F", "-"], { input: body, stdio: ["pipe", "pipe", "ignore"] })
-      console.log(green(`\n  Synced to ${short} and committed.`))
+      git(sketchDir, ["commit", "-q", "-F", "-", "--", ...touched], { input: body, stdio: ["pipe", "pipe", "ignore"] })
+      const others = dirtyPaths.length ? ` Your other uncommitted changes are untouched.` : ""
+      console.log(green(`\n  Synced to ${short} and committed.${others}`))
     } else {
-      console.log(green(`\n  Synced to ${short}. Not committed${dirtyBefore ? " (the tree had other changes)" : ""}.`))
+      console.log(green(`\n  Synced to ${short}. Not committed.`))
     }
   } finally {
     source.cleanup()

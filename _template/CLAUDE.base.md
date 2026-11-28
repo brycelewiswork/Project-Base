@@ -117,8 +117,9 @@ Never claim a visual or interaction change works from the code alone.
 and, file by file, takes the new base version only where the sketch hasn't
 changed the file since it last synced. Edited files, sketch-added dependencies
 and pinned versions are left alone and listed. It then installs, lints and
-builds, and commits the result as one "Sync base to …" commit if the tree was
-clean. Use `--dry-run` to preview.
+builds, and commits only the files it touched as one "Sync base to …" commit;
+uncommitted work elsewhere in the sketch stays as it was. Use `--dry-run` to
+preview.
 
 - `.base-lock.json` records the last-synced base; never edit it.
 - If the post-sync build fails, the report names the base files this sketch

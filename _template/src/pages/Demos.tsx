@@ -1,28 +1,33 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react"
+import { Link } from "react-router-dom"
 import { useReducedMotion } from "motion/react"
+import { IconArrowUpRight } from "@tabler/icons-react"
 import { PageShell, PageHeader } from "@/components/PageLayout"
 import { cn } from "@/lib/utils"
-import { DEMO_GROUPS, DEMOS, INFRASTRUCTURE, demoId } from "./demos/index"
-
-const STACK_ID = "stack"
-
-/** Which group a demo id belongs to. */
-const GROUP_OF = new Map(DEMO_GROUPS.flatMap((g) => g.demos.map((d) => [demoId(d), g.id] as const)))
+import { DEMO_GROUPS, demoId, type DemoGroup } from "./demos/index"
 
 /**
- * The id of the demo whose top has passed 30% down the viewport — the one
- * being read. Scroll position decides it, so jumping or scrolling both agree.
+ * The anchors scroll tracking follows, in page order: each demo, or the
+ * category itself when it has no demos (Foundation).
  */
-function useActiveDemo(): string {
-  const [active, setActive] = useState(() => demoId(DEMOS[0]))
+const TRACKED: { id: string; group: string }[] = DEMO_GROUPS.flatMap((g) =>
+  g.demos.length ? g.demos.map((d) => ({ id: demoId(d), group: g.id })) : [{ id: g.id, group: g.id }],
+)
+const GROUP_OF = new Map(TRACKED.map((t) => [t.id, t.group]))
+
+/**
+ * The anchor whose top has passed 30% down the viewport — the one being read.
+ * Scroll position decides it, so jumping and scrolling agree.
+ */
+function useActiveAnchor(): string {
+  const [active, setActive] = useState(TRACKED[0].id)
   useEffect(() => {
-    const ids = [...DEMOS.map(demoId), STACK_ID]
     let frame = 0
     const update = () => {
       frame = 0
       const line = window.innerHeight * 0.3
-      let current = ids[0]
-      for (const id of ids) {
+      let current = TRACKED[0].id
+      for (const { id } of TRACKED) {
         const el = document.getElementById(id)
         if (!el) continue
         if (el.getBoundingClientRect().top <= line) current = id
@@ -30,7 +35,7 @@ function useActiveDemo(): string {
       }
       // At the very bottom the last sections can't reach the line; the last one wins.
       const root = document.documentElement
-      if (root.scrollTop + root.clientHeight >= root.scrollHeight - 2) current = ids[ids.length - 1]
+      if (root.scrollTop + root.clientHeight >= root.scrollHeight - 2) current = TRACKED[TRACKED.length - 1].id
       setActive(current)
     }
     const schedule = () => {
@@ -50,10 +55,38 @@ function useActiveDemo(): string {
   return active
 }
 
+/** Libraries in a category that have no demo on this page. */
+function OtherLibraries({ group }: { group: DemoGroup }) {
+  if (!group.others?.length) return null
+  return (
+    <div className="flex flex-col gap-stack-2xs">
+      {group.demos.length > 0 && <h3 className="text-caption font-medium text-label-secondary">Without a demo here</h3>}
+      <ul className="grid grid-cols-1 gap-x-inline-m gap-y-stack-2xs sm:grid-cols-2">
+        {group.others.map((d) => (
+          <li key={d.lib} className="flex min-w-0 items-baseline gap-inline-2xs">
+            {d.href ? (
+              <Link
+                to={d.href}
+                className="inline-flex items-center gap-inline-3xs text-body font-medium text-label underline decoration-stroke-strong underline-offset-4 hover:decoration-label"
+              >
+                {d.lib}
+                <IconArrowUpRight className="size-3.5" aria-hidden />
+              </Link>
+            ) : (
+              <span className="text-body font-medium text-label">{d.lib}</span>
+            )}
+            <span className="truncate text-caption text-label-secondary">{d.role}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export function Demos() {
   const reduceMotion = useReducedMotion()
-  const active = useActiveDemo()
-  const activeGroup = active === STACK_ID ? STACK_ID : GROUP_OF.get(active)
+  const active = useActiveAnchor()
+  const activeGroup = GROUP_OF.get(active)
   const chipRow = useRef<HTMLDivElement>(null)
 
   // Jump to an anchor, smoothly unless reduced motion is on, and keep the hash
@@ -81,19 +114,17 @@ export function Demos() {
     })
   }, [activeGroup, reduceMotion])
 
-  const navGroups = [...DEMO_GROUPS.map((g) => ({ id: g.id, label: g.label })), { id: STACK_ID, label: "Also in the stack" }]
-
   return (
     <PageShell className="lg:max-w-6xl">
       <PageHeader
         title="Demos"
-        description="Every library bundled into Project-Base, demonstrated. If it isn't on this page, it shouldn't be in the template."
+        description="Every library bundled into Project-Base, by category. If it isn't on this page, it shouldn't be in the template."
       />
 
       {/* Phones and tablets: a sticky row of category chips. */}
       <nav aria-label="Demo categories" className="sticky top-0 z-20 -mx-inset-m bg-surface/85 backdrop-blur-md lg:hidden">
         <div ref={chipRow} className="flex gap-inline-3xs overflow-x-auto px-inset-m py-stack-3xs [scrollbar-width:none]">
-          {navGroups.map((g) => (
+          {DEMO_GROUPS.map((g) => (
             <a
               key={g.id}
               href={`#${g.id}`}
@@ -113,7 +144,7 @@ export function Demos() {
       </nav>
 
       <div className="lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-gutter-xl">
-        {/* Desktop: a sticky rail listing every category and library. */}
+        {/* Desktop: a sticky rail listing every category and its demos. */}
         <nav aria-label="Demos" className="hidden lg:block">
           <div className="sticky top-[var(--space-l)] max-h-[calc(100dvh-2*var(--space-l))] overflow-y-auto pb-stack-m [scrollbar-width:thin]">
             <ul className="flex flex-col gap-stack-s">
@@ -129,43 +160,33 @@ export function Demos() {
                   >
                     {g.label}
                   </a>
-                  <ul className="mt-stack-3xs flex flex-col border-l border-stroke-faint">
-                    {g.demos.map((d) => {
-                      const id = demoId(d)
-                      const current = active === id
-                      return (
-                        <li key={id}>
-                          <a
-                            href={`#${id}`}
-                            onClick={jump(id)}
-                            aria-current={current ? "location" : undefined}
-                            className={cn(
-                              "-ml-px block border-l py-1 pl-inset-xs text-caption transition-colors",
-                              current
-                                ? "border-label text-label"
-                                : "border-transparent text-label-secondary hover:text-label",
-                            )}
-                          >
-                            {d.lib}
-                          </a>
-                        </li>
-                      )
-                    })}
-                  </ul>
+                  {g.demos.length > 0 && (
+                    <ul className="mt-stack-3xs flex flex-col border-l border-stroke-faint">
+                      {g.demos.map((d) => {
+                        const id = demoId(d)
+                        const current = active === id
+                        return (
+                          <li key={id}>
+                            <a
+                              href={`#${id}`}
+                              onClick={jump(id)}
+                              aria-current={current ? "location" : undefined}
+                              className={cn(
+                                "-ml-px block border-l py-1 pl-inset-xs text-caption transition-colors",
+                                current
+                                  ? "border-label text-label"
+                                  : "border-transparent text-label-secondary hover:text-label",
+                              )}
+                            >
+                              {d.lib}
+                            </a>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  )}
                 </li>
               ))}
-              <li>
-                <a
-                  href={`#${STACK_ID}`}
-                  onClick={jump(STACK_ID)}
-                  className={cn(
-                    "text-caption font-medium transition-colors hover:text-label",
-                    activeGroup === STACK_ID ? "text-label" : "text-label-secondary",
-                  )}
-                >
-                  Also in the stack
-                </a>
-              </li>
             </ul>
           </div>
         </nav>
@@ -176,7 +197,10 @@ export function Demos() {
               key={g.id}
               id={g.id}
               aria-labelledby={`${g.id}-heading`}
-              className={cn("flex scroll-mt-20 flex-col gap-stack-xl lg:scroll-mt-[var(--space-l)]", i > 0 && "border-t border-stroke-faint pt-stack-xl")}
+              className={cn(
+                "flex scroll-mt-20 flex-col gap-stack-xl lg:scroll-mt-[var(--space-l)]",
+                i > 0 && "border-t border-stroke-faint pt-stack-xl",
+              )}
             >
               <h2 id={`${g.id}-heading`} className="text-h5 text-label">
                 {g.label}
@@ -188,27 +212,9 @@ export function Demos() {
                   </div>
                 ) : null,
               )}
+              <OtherLibraries group={g} />
             </section>
           ))}
-
-          <section
-            id={STACK_ID}
-            aria-labelledby={`${STACK_ID}-heading`}
-            className="flex scroll-mt-20 flex-col gap-stack-s border-t border-stroke-faint pt-stack-xl lg:scroll-mt-[var(--space-l)]"
-          >
-            <h2 id={`${STACK_ID}-heading`} className="text-h5 text-label">
-              Also in the stack
-            </h2>
-            <p className="text-body text-label-secondary">The foundation the demos run on. Nothing to demo on its own.</p>
-            <ul className="grid grid-cols-2 gap-x-inline-m gap-y-stack-2xs sm:grid-cols-3">
-              {INFRASTRUCTURE.map((d) => (
-                <li key={d.lib} className="flex min-w-0 flex-col">
-                  <span className="text-caption font-medium text-label">{d.lib}</span>
-                  <span className="text-caption text-label-secondary">{d.role}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
         </div>
       </div>
     </PageShell>
