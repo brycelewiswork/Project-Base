@@ -461,6 +461,47 @@ function importedDeps(sketchDir, plan) {
   return used
 }
 
+/** Resolve an `@/…` or relative import to a sketch file path, if it exists. */
+function resolveLocalImport(sketchDir, fromPath, spec) {
+  let base
+  if (spec.startsWith("@/")) base = `src/${spec.slice(2)}`
+  else if (spec.startsWith("./") || spec.startsWith("../")) base = toPosix(join(dirname(fromPath), spec))
+  else return null
+  const candidates = [base, ...[".ts", ".tsx", ".js", ".jsx", ".mjs", ".css"].map((e) => base + e), `${base}/index.ts`, `${base}/index.tsx`]
+  return candidates.find((c) => existsSync(join(sketchDir, c))) ?? null
+}
+
+/**
+ * Keep the plan from breaking the sketch's own code:
+ *   - a base file the template dropped stays if a kept file still imports it;
+ *   - sketch-routes.tsx isn't created while the sketch keeps its own
+ *     routes.tsx (nothing would import it, and its Home import may not exist).
+ */
+function protectSketchCode(sketchDir, plan, nextLock) {
+  const routesKept = [...plan.modified, ...plan.owned].includes("src/routes.tsx")
+  if (routesKept) {
+    plan.seed = plan.seed.filter((f) => f.path !== "src/sketch-routes.tsx")
+    delete nextLock["src/sketch-routes.tsx"]
+  }
+
+  const replaced = new Set([...plan.update.map((u) => u.path), ...plan.remove])
+  const removing = new Set(plan.remove)
+  const importers = new Map()
+  const pattern = /(?:from\s+|import\s*\(\s*|import\s+)["']([^"']+)["']/g
+  for (const path of walk(sketchDir)) {
+    if (replaced.has(path) || !/\.(m?[jt]sx?|css)$/.test(path)) continue
+    const text = readFileSync(join(sketchDir, path), "utf8")
+    for (const m of text.matchAll(pattern)) {
+      const target = resolveLocalImport(sketchDir, path, m[1])
+      if (target && removing.has(target) && !importers.has(target)) importers.set(target, path)
+    }
+  }
+  for (const [target, by] of importers) {
+    plan.remove = plan.remove.filter((p) => p !== target)
+    plan.keptRemoved.push(`${target} (base removed it, but ${by} still imports it)`)
+  }
+}
+
 /** Merge the base-owned package.json fields with the same rule as files. */
 function planPackage({ sketchPkg, templatePkg, lockPkg, pkgValues, stillImported }) {
   const next = structuredClone(sketchPkg)
@@ -686,6 +727,7 @@ async function main() {
     // When adopting, every file the template has ever shipped counts as base.
     const lockFiles = lock?.files ?? null
     const { plan, nextLock } = planFiles({ sketchDir, source, lockFiles, wasBase, sketchTitle, priorBasePaths })
+    protectSketchCode(sketchDir, plan, nextLock)
     const stillImported = importedDeps(sketchDir, plan)
     const pkgPlan = planPackage({ sketchPkg, templatePkg, lockPkg: lock?.package ?? null, pkgValues, stillImported })
 

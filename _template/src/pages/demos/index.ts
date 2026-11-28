@@ -32,48 +32,40 @@ import atropos from "./atropos"
 import blossomCarousel from "./blossom-carousel"
 import dndKit from "./dnd-kit"
 
+export type DemoGroup = {
+  /** Anchor id, used in the URL hash (`/demos#motion`). */
+  id: string
+  label: string
+  demos: DemoEntry[]
+}
+
 /**
  * Single source of truth for the Demos page. Adding a library to the template
- * means adding one entry here — the stack-at-a-glance grid and the demo list
- * both render from this array. Infrastructure-only entries (no Component) show
- * up in the grid as inventory but render no live demo.
- *
- * Order = render order on the Demos page.
+ * means adding its entry to the right group here: the side navigation and the
+ * demo list both render from this. Order = render order.
  */
-export const DEMOS: DemoEntry[] = [
-  squircle,
-  progressiveBlur,
-  colorThief,
-  motionPrimitives,
-  motion,
-  gsap,
-  router,
-  zustand,
-  sonner,
-  select,
-  combobox,
-  toggleGroup,
-  tabs,
-  recharts,
-  visx,
-  skeleton,
-  pretext,
-  htmlInCanvas,
-  shaders,
-  vgpu,
-  colorEditor,
-  dialkit,
-  agentation,
-  perfHud,
-  canvasToolbar,
-  numberFlow,
-  torph,
-  slotText,
-  atropos,
-  blossomCarousel,
-  dndKit,
+export const DEMO_GROUPS: DemoGroup[] = [
+  { id: "surface", label: "Shape and surface", demos: [squircle, progressiveBlur] },
+  { id: "color", label: "Color", demos: [colorThief, colorEditor] },
+  {
+    id: "motion",
+    label: "Motion",
+    demos: [motion, gsap, motionPrimitives, numberFlow, torph, slotText, atropos],
+  },
+  {
+    id: "inputs",
+    label: "Inputs and controls",
+    demos: [select, combobox, toggleGroup, tabs, dialkit, dndKit, blossomCarousel],
+  },
+  { id: "charts", label: "Data and charts", demos: [recharts, visx] },
+  { id: "text", label: "Text", demos: [pretext, skeleton] },
+  { id: "rendering", label: "Rendering", demos: [shaders, vgpu, htmlInCanvas, canvasToolbar] },
+  { id: "app", label: "App plumbing", demos: [router, zustand, sonner] },
+  { id: "dev", label: "Dev tools", demos: [agentation, perfHud] },
+]
 
-  // Infrastructure — appears in the stack grid; no live demo by design.
+/** Also in the stack, with no live demo by design. Listed at the bottom of the page. */
+export const INFRASTRUCTURE: DemoEntry[] = [
   { lib: "Vite 8", role: "bundler" },
   { lib: "React 19", role: "ui" },
   { lib: "TypeScript", role: "types" },
@@ -88,5 +80,16 @@ export const DEMOS: DemoEntry[] = [
   { lib: "react-three-postprocessing", role: "post FX" },
   { lib: "use-shader-fx", role: "FX hooks" },
 ]
+
+/** Every entry with a live demo, flattened in render order. */
+export const DEMOS: DemoEntry[] = DEMO_GROUPS.flatMap((g) => g.demos)
+
+/** Stable anchor id for a demo, from its library name. */
+export function demoId(entry: DemoEntry): string {
+  return entry.lib
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+}
 
 export type { DemoEntry }
