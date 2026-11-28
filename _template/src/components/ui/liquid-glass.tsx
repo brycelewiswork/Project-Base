@@ -2,7 +2,7 @@ import * as React from "react"
 import { useId, useMemo } from "react"
 import useMeasure from "react-use-measure"
 import { parse } from "culori"
-import { getSvgPath } from "figma-squircle"
+import { generatePath } from "@lisse/core/path"
 import { useTheme } from "next-themes"
 import { cn } from "@/lib/utils"
 import {
@@ -158,18 +158,16 @@ const isChromium =
  */
 const REFRACT_ETA = 1 / 1.5 // air → glass
 
-// The shape is ONE source of truth: Figma/iOS corner smoothing (`figma-squircle`,
-// the same engine behind our `<Squircle>`). It generalises every case — a plain
+// The shape is ONE source of truth: Figma/iOS corner smoothing (Lisse's
+// `@lisse/core/path`, the same engine behind our `<Squircle>`). It generalises every case — a plain
 // rounded rect (smoothing 0), a true squircle (smoothing > 0), and, when the
 // radius reaches the half-extent, a perfect circle/pill (the smoothing handles
 // run out of edge and collapse to an arc) — with NO special-casing on our side.
 function squircleSvgPath(w: number, h: number, radius: number, smoothing: number): string {
   const r = Math.max(0, Math.min(radius, w / 2, h / 2))
-  return getSvgPath({
-    width: w,
-    height: h,
-    cornerRadius: r,
-    cornerSmoothing: Math.max(0, Math.min(1, smoothing)),
+  return generatePath(w, h, {
+    radius: r,
+    smoothing: Math.max(0, Math.min(1, smoothing)),
     preserveSmoothing: true,
   })
 }
@@ -605,7 +603,7 @@ export function useLiquidGlass({
   // Clip ONLY a true squircle — a shape `border-radius` can't represent. A
   // circle/pill (radius ≥ half) or smoothing 0 is a plain rounded rect, so it
   // uses border-radius (no clip → no shadow wrapper needed). The clip matches the
-  // field exactly: both come from `figma-squircle`.
+  // field exactly: both come from Lisse's `generatePath`.
   const minHalf = Math.min(bounds.width, bounds.height) / 2
   const clipPath =
     cornerSmoothing > 0 && bounds.width > 0 && radius < minHalf - 0.5

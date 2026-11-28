@@ -12,7 +12,7 @@ import {
 
 const buttonVariants = cva(
   // NOTE: Outlines and the focus ring are `inset-ring-*`, never `border-*` or an
-  // outset `ring-*`: corner-smoothing sets clip-path on this element, which removes
+  // outset `ring-*`: the squircle sets clip-path on this element, which removes
   // everything painted outside it — an outset focus ring disappears entirely. An inset
   // ring renders inside the box and follows the squircle. See _template/CLAUDE.md.
   "group/button inline-flex shrink-0 items-center justify-center rounded-lg inset-ring-1 inset-ring-transparent text-control font-medium whitespace-nowrap transition-[color,background-color,box-shadow,scale] outline-none select-none focus-visible:inset-ring-2 focus-visible:inset-ring-ring active:not-aria-[haspopup]:scale-[0.96] disabled:pointer-events-none disabled:opacity-50 aria-invalid:inset-ring-destructive dark:aria-invalid:inset-ring-destructive/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
