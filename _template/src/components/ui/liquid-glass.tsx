@@ -5,9 +5,10 @@ import { parse } from "culori"
 import { generatePath } from "@lisse/core/path"
 import { useTheme } from "next-themes"
 import { cn } from "@/lib/utils"
+import { toBoxShadow } from "@/lib/shadows"
+import { useShadowStore } from "@/store/useShadowStore"
 import {
   GLASS_DEFAULTS,
-  SYSTEM_SHADOWS,
   type GlassMode,
   type GlassTone,
   type GlassMaterial,
@@ -493,6 +494,7 @@ export function useLiquidGlass({
   shadow = "lg",
 }: LiquidGlassOptions = {}): UseLiquidGlass {
   const [ref, bounds] = useMeasure()
+  const shadowScale = useShadowStore((st) => st.scale)
   const rawId = useId()
   const filterId = `liquid-glass-${rawId.replace(/[^a-zA-Z0-9]/g, "")}`
 
@@ -549,7 +551,7 @@ export function useLiquidGlass({
     ? `blur(${frostBlur}px) url(#${filterId})`
     : `blur(${Math.max(frostBlur, 8)}px)`
 
-  const elevation = SYSTEM_SHADOWS[shadow]
+  const elevation = shadow === "none" ? "" : toBoxShadow(shadowScale[shadow])
 
   // Depth — a directional INNER shadow (Figma's "Depth"). Light from `specularAngle`
   // lands a soft dark on the light-facing inner wall (the darkened top-left on

@@ -32,6 +32,8 @@ import blossomCarousel from "./blossom-carousel"
 import dndKit from "./dnd-kit"
 import gradientBorder from "./gradient-border"
 import morphicons from "./morphicons"
+import liquidGlass from "./liquid-glass"
+import kugiri from "./kugiri"
 
 export type DemoGroup = {
   /** Anchor id, used in the URL hash (`/demos#motion`). */
@@ -49,7 +51,7 @@ export type DemoGroup = {
  * demo list both render from this. Order = render order.
  */
 export const DEMO_GROUPS: DemoGroup[] = [
-  { id: "surface", label: "Shape and surface", demos: [squircle, gradientBorder, progressiveBlur] },
+  { id: "surface", label: "Shape and surface", demos: [squircle, gradientBorder, progressiveBlur, liquidGlass] },
   { id: "color", label: "Color", demos: [colorThief, colorEditor] },
   {
     id: "motion",
@@ -67,7 +69,7 @@ export const DEMO_GROUPS: DemoGroup[] = [
     ],
   },
   { id: "charts", label: "Data and charts", demos: [recharts, visx] },
-  { id: "text", label: "Text", demos: [pretext, skeleton] },
+  { id: "text", label: "Text", demos: [pretext, kugiri, skeleton] },
   {
     id: "rendering",
     label: "Rendering",

@@ -133,7 +133,9 @@ Size the check by blast radius, not line count. When unsure, go one tier up.
 | 3 | Renderer, canvas, shader, animation loop, heavy motion | Tier 2 + exercise the heaviest control while watching the Perf HUD's `worst` frame |
 | 4 | Base files, dependencies, broad refactors, finishing a sketch | `pnpm check:vendored && pnpm typecheck && pnpm lint && pnpm build`, browser pass of the signature view, refresh `_preview.png` |
 
-Never claim a visual or interaction change works from the code alone.
+Never claim a visual or interaction change works from the code alone. To
+confirm a control works, read the value it drives on the same element before
+and after moving it; a change in how something looks can come from elsewhere.
 
 ## Syncing with the base
 
@@ -238,11 +240,19 @@ outside it:
   An outset ring or outline disappears entirely. When the clip is on a parent,
   use `has-focus-visible:inset-ring-2` on the parent. Where an inset ring can't
   reach 3:1, put an offset `outline` on a non-clipped element instead.
-- **Shadows** can't sit on the clipped element. Pass `shadow` (`true`, a preset
-  `2xs`…`2xl`, or a `buildShadow({ elevation, direction, color })` string) to
-  `<Squircle>`/`<Card>`, which puts a `drop-shadow` filter on a wrapper. Use
+- **Shadows** can't sit on the clipped element. Pass `shadow` to
+  `<Squircle>`/`<Card>`: `true` (= `md`), a tier `2xs`…`2xl`, or your own
+  `ShadowLayer[]`. A plate behind the element paints real box-shadow layers,
+  spread included, traced to the squircle (`@/components/shadow-plate`). Use
   `<SquircleShadow>` when you can't pass the prop. A new component that needs
-  elevation exposes a `shadow` prop the same way.
+  elevation exposes a `shadow` prop the same way. A `buildShadow()` string
+  still works but is a `drop-shadow` filter with no spread.
+- **Shadow tiers** live in the `--shadow-*` lines of `index.css`, the one
+  source for the `shadow` prop, `<LiquidGlass>` and Tailwind's `shadow-*`
+  utilities. Tune them on `/shadows` (Shadow Lab's layer model and presets);
+  Save keeps the tuning for the sketch, Copy CSS bakes it into `index.css`.
+  Tailwind's `shadow-*` utilities only change once it's baked: Tailwind writes
+  the values into each utility rather than reading a variable.
 - **Gradient borders:** pass `gradientBorder` to any component: `true` for
   `gradient-border-plugin`'s own default, or the plugin's classes
   (`gradient-border-to-tl gradient-border-from-white-100 …`; the adjuster on
@@ -296,7 +306,15 @@ expected and doesn't count as editing a base file.
   any ancestor has `opacity < 1` (or `filter`, `clip-path`, `mask`), then snaps
   in when the fade ends. Animate glass with `transform` only; to fade it, fade
   its children, not the glass; to hand off, cross-fade the other element and
-  flip the glass with `visibility`.
+  flip the glass with `visibility`. `material` only takes effect alongside `mode`;
+  without `mode` it's silently ignored and the glass falls back to raw defaults.
+- **`<Glass>`** (`@samasante/liquid-glass`) is the second glass. Use it over
+  video or canvas (`src`/`draw`), for lenses that follow the cursor, or when
+  refraction must work in Safari and Firefox. It bends only what it wraps or is
+  handed via `refract`, never the live page behind it, so glass over live UI
+  stays `<LiquidGlass>`. `size` alone just sizes a Chromium-only
+  `backdrop-filter` box; the cross-browser in-place lens needs `size` and
+  `center` together.
 - **Icons that change on state morph.** When an icon swaps (copy → check,
   play ↔ pause, menu ↔ x, eye ↔ eye-off), render `<MorphIcon>` from
   `@/components/ui/morph-icon` with data from `ICON_NODES` (`@/lib/icon-nodes`);
@@ -304,6 +322,13 @@ expected and doesn't count as editing a base file.
   data has no fill, so they'd morph as outlines). morphicons reads icon
   geometry, not React components. The wrapper already honors reduced motion and uses our spring.
   Static icons stay plain Tabler components.
+- **kugiri** (text split for reveals): use `useSplitText(ref, options, onSplit)`
+  from `@/lib/split-text`, never `splitText` on a React element directly. It
+  rewrites the DOM React rendered, so the target's text must be static and the
+  element keyed on anything that changes it. The hook splits after fonts load,
+  re-splits on width changes and reverts on unmount; `onSplit` runs once, for the
+  reveal. Animating units with `el.animate()` is imperative: gate it on
+  `useReducedMotion()`.
 - **slot-text** has no reduced-motion handling: gate it on `useReducedMotion()`.
   NumberFlow and Torph (`respectReducedMotion`) handle it themselves.
 - **agentation** (dev-only, `Ctrl+Shift+F`): the user drops annotations on
@@ -374,7 +399,7 @@ row when you recommend one that isn't here. Installing one means adding its
 ## System pages
 
 `/colors` (tokens + Ramp Studio), `/foundations` (fluid base values), `/typography`,
-`/spacing`, `/motion`, `/breakpoints`, `/grid`, `/clamp`, `/inputs` (shipping
+`/spacing`, `/shadows` (elevation tiers), `/motion`, `/breakpoints`, `/grid`, `/clamp`, `/inputs` (shipping
 inputs vs dialkit controls, with every control type wired), `/icons`, `/demos`,
 `/changelog` (how Project-Base got here).
 They always show the nav; a sketch's own pages show it only when

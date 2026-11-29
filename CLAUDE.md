@@ -87,9 +87,11 @@ This creates `../<name>/` (a sibling of this repo), runs `pnpm install`, and
 ## Changelog
 
 `/changelog` ([_template/src/pages/Changelog.tsx](_template/src/pages/Changelog.tsx))
-tells the story of Project-Base in chapters, newest first. When a round of work
-lands here, add to the top chapter (or start a new one): a few sentences on why,
-then the changes with their commit hashes.
+tells the story of Project-Base in chapters, newest first. Every addition to the
+template (a library, component, page, rule or tool) gets a line in the top
+chapter in the same change that adds it, without being asked; start a new
+chapter, with a few sentences on why, when the work turns a corner. Fill in the
+commit hash once it's committed.
 
 ## Updating existing sketches
 

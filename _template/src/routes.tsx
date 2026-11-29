@@ -1,4 +1,5 @@
 import {
+  IconShadow,
   IconBounceRight,
   IconTypography,
   IconPalette,
@@ -48,6 +49,7 @@ const Grid = lazyPage(() => import("@/pages/Grid"), "Grid")
 const Clamp = lazyPage(() => import("@/pages/Clamp"), "Clamp")
 const Icons = lazyPage(() => import("@/pages/Icons"), "Icons")
 const Changelog = lazyPage(() => import("@/pages/Changelog"), "Changelog")
+const Shadows = lazyPage(() => import("@/pages/Shadows"), "Shadows")
 const SliderPage = lazyPage(() => import("@/pages/components/SliderPage"), "SliderPage")
 const ButtonPage = lazyPage(() => import("@/pages/components/ButtonPage"), "ButtonPage")
 const BadgePage = lazyPage(() => import("@/pages/components/BadgePage"), "BadgePage")
@@ -84,6 +86,7 @@ const SYSTEM_ROUTES: RouteEntry[] = [
   { path: "/typography",  label: "Type",    icon: IconTypography,      system: true, Component: Typography },
   { path: "/motion",      label: "Motion",  icon: IconBounceRight,     system: true, Component: Motion },
   { path: "/spacing",     label: "Space",   icon: IconSpacingVertical, system: true, Component: Spacing },
+  { path: "/shadows",     label: "Shadows", icon: IconShadow,          system: true, Component: Shadows },
   { path: "/breakpoints", label: "Layout",  icon: IconLayoutGrid,      system: true, Component: Breakpoints },
   { path: "/grid",        label: "Grid",    icon: IconGridDots,        system: true, Component: Grid },
   { path: "/clamp",       label: "Clamp",   icon: IconRulerMeasure,    system: true, Component: Clamp },

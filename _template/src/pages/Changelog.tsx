@@ -35,6 +35,11 @@ const CHAPTERS: Chapter[] = [
       { text: "Morphicons: icons that change on state now morph, through a core MorphIcon" },
       { text: "A core AngleDial for continuous directions" },
       { text: "This changelog" },
+      { text: "@samasante/liquid-glass beside our LiquidGlass on /demos: a second glass that refracts in Safari and Firefox. Both pills drag over the photo, with sliders for every effect" },
+      {
+        text: "A shadow system after Shadow Lab: /shadows tunes the seven elevation tiers as layered shadows, and a plate behind each squircle paints them with spread, traced to its outline",
+      },
+      { text: "kugiri for line, word and character reveals, through a useSplitText hook" },
     ],
   },
   {

@@ -1,5 +1,8 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { ShadowPlate } from "@/components/shadow-plate"
+import { SHADOW_TIERS, type ShadowLayer, type ShadowScale, type ShadowTier } from "@/lib/shadows"
+import { useShadowStore } from "@/store/useShadowStore"
 import {
   generateClipPath,
   getLayoutSize,
@@ -113,11 +116,14 @@ function optionsKey(o: SquircleOptions): string {
 // ---------------------------------------------------------------------------
 // Parametric shadow system
 //
-// Builds stacked `drop-shadow()` filters with progressively larger offsets,
-// wider blurs, and decreasing opacities — mimicking a real penumbra. Applied
-// via `filter:` on a wrapper so the shadow follows the squircled child's
-// silhouette (Chrome can't paint drop-shadow outside a clip-path on the same
-// element).
+// Elevation tiers live in `@/lib/shadows` (Shadow Lab's layer model, baked in
+// index.css, tuned on /shadows) and paint through <ShadowPlate>: real
+// box-shadow semantics, spread included, traced to the squircle outline.
+//
+// `buildShadow()` below is the older parametric builder: stacked
+// `drop-shadow()` filters from an elevation and a light angle. A string it
+// returns still works as a `shadow` value (painted as a filter on the
+// wrapper), but it has no spread.
 // ---------------------------------------------------------------------------
 
 export type ShadowOptions = {
@@ -170,18 +176,8 @@ export function buildShadow(opts: ShadowOptions = {}): string {
   return parts.join(" ")
 }
 
-// Preset tiers aligned with Tailwind v4's shadow scale (2xs → 2xl).
-export const SQUIRCLE_SHADOW = {
-  "2xs": buildShadow({ elevation: 0.5 }),
-  xs:    buildShadow({ elevation: 1 }),
-  sm:    buildShadow({ elevation: 1.5 }),
-  md:    buildShadow({ elevation: 2.5 }),
-  lg:    buildShadow({ elevation: 3.5 }),
-  xl:    buildShadow({ elevation: 4.5 }),
-  "2xl": buildShadow({ elevation: 5 }),
-} as const
-
-export type SquircleShadowKey = keyof typeof SQUIRCLE_SHADOW
+/** The elevation tiers a `shadow` prop accepts by name (see `@/lib/shadows`). */
+export type SquircleShadowKey = ShadowTier
 
 // ---------------------------------------------------------------------------
 // Gradient borders (gradient-border-plugin)
@@ -233,19 +229,19 @@ export const SQUIRCLE_RADIUS = {
 
 export type SquircleRadiusKey = keyof typeof SQUIRCLE_RADIUS
 
-type SquircleShadowProp = boolean | SquircleShadowKey | string
+type SquircleShadowProp = boolean | SquircleShadowKey | ShadowLayer[] | string
 
 type SquircleProps = SquircleOptions & {
   as?: React.ElementType
   children?: React.ReactNode
   className?: string
   /**
-   * Elevation. `true` uses `md`. Pass a key for a preset, or any custom
-   * `filter` value (e.g. `"drop-shadow(0 4px 8px ...)"`).
+   * Elevation. `true` uses `md`; a tier name (`"2xs"` … `"2xl"`) or your own
+   * `ShadowLayer[]` paints box-shadow layers behind the squircle, traced to
+   * its outline. Any other string is a CSS `filter` (e.g. `buildShadow()`).
    *
-   * When set, the wrapper component switches from a single clip-path'd
-   * element to a parent (filter) + child (clip-path) pair, since the two
-   * don't visibly coexist on the same element.
+   * When set, the element is wrapped (`position: relative; isolation:
+   * isolate`) so the shadow can sit behind it, outside the clip.
    */
   shadow?: SquircleShadowProp
   /** Class applied to the outer shadow wrapper (only used when `shadow`). */
@@ -256,13 +252,58 @@ type SquircleProps = SquircleOptions & {
   [key: string]: unknown
 }
 
-function resolveShadow(shadow: SquircleShadowProp | undefined): string | undefined {
+type ResolvedShadow = { layers: ShadowLayer[] } | { filter: string } | undefined
+
+function resolveShadow(shadow: SquircleShadowProp | undefined, scale: ShadowScale): ResolvedShadow {
   if (!shadow) return undefined
-  if (shadow === true) return SQUIRCLE_SHADOW.md
-  if (typeof shadow === "string" && shadow in SQUIRCLE_SHADOW) {
-    return SQUIRCLE_SHADOW[shadow as SquircleShadowKey]
+  if (shadow === true) return { layers: scale.md }
+  if (Array.isArray(shadow)) return { layers: shadow }
+  if (typeof shadow === "string" && (SHADOW_TIERS as readonly string[]).includes(shadow)) {
+    return { layers: scale[shadow as ShadowTier] }
   }
-  return shadow as string
+  return typeof shadow === "string" ? { filter: shadow } : undefined
+}
+
+/** The wrapper that lets a shadow sit behind a clipped element. */
+function ShadowWrapper({
+  resolved,
+  target,
+  className,
+  style,
+  as: As = "div",
+  children,
+  ...rest
+}: {
+  resolved: NonNullable<ResolvedShadow>
+  target: HTMLElement | null
+  className?: string
+  style?: React.CSSProperties
+  as?: React.ElementType
+  children: React.ReactNode
+} & Record<string, unknown>) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const Tag = As as any
+  // `display` stays inline so it can't collapse to `contents` (a filter or a
+  // positioned plate needs a box). Pass `shadowClassName` (e.g. "block w-full")
+  // for width.
+  if ("filter" in resolved) {
+    return (
+      <Tag data-squircle-shadow="" className={className} style={{ filter: resolved.filter, display: "inline-block", ...style }} {...rest}>
+        {children}
+      </Tag>
+    )
+  }
+  return (
+    <Tag
+      data-squircle-shadow=""
+      className={className}
+      style={{ display: "inline-block", position: "relative", isolation: "isolate", ...style }}
+      {...rest}
+    >
+      <ShadowPlate layers={resolved.layers} target={target} />
+      {children}
+    </Tag>
+  )
 }
 
 export const Squircle = React.forwardRef<HTMLElement, SquircleProps>(
@@ -299,6 +340,12 @@ export const Squircle = React.forwardRef<HTMLElement, SquircleProps>(
     optionsRef.current = options
     const forwardedRef = React.useRef(ref)
     forwardedRef.current = ref
+    const scale = useShadowStore((st) => st.scale)
+    const resolved = resolveShadow(shadow as SquircleShadowProp | undefined, scale)
+    // The plate needs the element; only track it when there's a plate to draw.
+    const [target, setTarget] = React.useState<HTMLElement | null>(null)
+    const wantsTarget = React.useRef(false)
+    wantsTarget.current = !!resolved && "layers" in resolved
 
     // Callback ref: re-applies when the element itself changes (e.g. `as`
     // swaps the tag) or when any corner option changes (`key`).
@@ -307,6 +354,7 @@ export const Squircle = React.forwardRef<HTMLElement, SquircleProps>(
       (el: HTMLElement | null) => {
         cleanupRef.current?.()
         cleanupRef.current = el ? applySquircle(el, optionsRef.current) : null
+        if (wantsTarget.current || !el) setTarget(el)
         const fwd = forwardedRef.current
         if (typeof fwd === "function") fwd(el)
         else if (fwd) fwd.current = el
@@ -315,7 +363,6 @@ export const Squircle = React.forwardRef<HTMLElement, SquircleProps>(
       [key],
     )
 
-    const filterValue = resolveShadow(shadow as SquircleShadowProp | undefined)
     // `As` is polymorphic and receives arbitrary pass-through props.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const Tag = As as any
@@ -324,19 +371,11 @@ export const Squircle = React.forwardRef<HTMLElement, SquircleProps>(
       gradientBorder as GradientBorderProp | undefined,
     )
     const inner = <Tag ref={refCallback} {...rest} className={className || undefined} />
-    if (!filterValue) return inner
-    // `filter` doesn't apply to `display: contents` elements, so the wrapper
-    // has to take up box. Default to `inline-block` so it doesn't force
-    // block layout around inline use; pass `shadowClassName` (e.g. "block w-full")
-    // to override for block-level surfaces like Card.
+    if (!resolved) return inner
     return (
-      <div
-        data-squircle-shadow=""
-        className={shadowClassName as string | undefined}
-        style={{ filter: filterValue, display: "inline-block" }}
-      >
+      <ShadowWrapper resolved={resolved} target={target} className={shadowClassName as string | undefined}>
         {inner}
-      </div>
+      </ShadowWrapper>
     )
   },
 )
@@ -393,31 +432,28 @@ export function SquircleShadow({
   className,
   style,
   children,
-  as: As = "div",
+  as,
   ...rest
 }: {
-  shadow: boolean | SquircleShadowKey | string
+  shadow: SquircleShadowProp
   className?: string
   style?: React.CSSProperties
   children: React.ReactNode
   as?: React.ElementType
 } & Record<string, unknown>) {
-  const filterValue = resolveShadow(shadow)
-  if (!filterValue) return <>{children}</>
-  // `As` is a polymorphic element type; rendered with arbitrary pass-through
-  // props (`...rest`, data attributes) its props collapse to `never`. Cast
-  // through `any`, mirroring the `Tag` cast in `<Squircle>`.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const Tag = As as any
+  const scale = useShadowStore((st) => st.scale)
+  const resolved = resolveShadow(shadow, scale)
+  // The plate traces the wrapped element: the wrapper's first element child.
+  const [target, setTarget] = React.useState<HTMLElement | null>(null)
+  const wrapperRef = React.useCallback((node: HTMLElement | null) => {
+    const child = node ? [...node.children].find((c) => c.getAttribute("data-slot") !== "shadow-plate") : null
+    setTarget(child instanceof HTMLElement ? child : null)
+  }, [])
+  if (!resolved) return <>{children}</>
   return (
-    <Tag
-      data-squircle-shadow=""
-      className={className}
-      style={{ filter: filterValue, display: "inline-block", ...style }}
-      {...rest}
-    >
+    <ShadowWrapper resolved={resolved} target={target} className={className} style={style} as={as} ref={wrapperRef} {...rest}>
       {children}
-    </Tag>
+    </ShadowWrapper>
   )
 }
 
