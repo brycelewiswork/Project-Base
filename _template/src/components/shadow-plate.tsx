@@ -48,16 +48,23 @@ export function ShadowPlate({ layers, target }: { layers: ShadowLayer[]; target:
 
   React.useEffect(() => {
     if (!target) return
-    // Synchronous reads: the squircle writes its clip-path synchronously on
-    // mount, and when a resize rewrites it the style mutation lands here too.
+    // Measure on mount (the squircle has already clipped synchronously), on
+    // resize (Lisse's batched observer), and when the clip-path changes.
+    let clip = target.style.clipPath
     const read = () => {
+      clip = target.style.clipPath
       const next = readGeometry(target)
       setGeo((prev) => (sameGeometry(prev, next) ? prev : next))
     }
     read()
     const unobserve = observeResize(target, read)
-    const mutations = new MutationObserver(read)
-    mutations.observe(target, { attributes: true, attributeFilter: ["style", "class"] })
+    // A Motion animation rewrites `style` every frame. Comparing the clip-path
+    // string costs nothing; measuring on every mutation would force a style
+    // and layout read per frame.
+    const mutations = new MutationObserver(() => {
+      if (target.style.clipPath !== clip) read()
+    })
+    mutations.observe(target, { attributes: true, attributeFilter: ["style"] })
     return () => {
       unobserve()
       mutations.disconnect()

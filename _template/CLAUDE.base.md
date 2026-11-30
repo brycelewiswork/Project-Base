@@ -100,6 +100,18 @@ peak, end), what moves and what stays anchored, the timing feel, and which
 `SPRING.*`/`EASE.*` token each behavior maps to. For a Figma URL, read the file
 through the Figma MCP, never off a screenshot.
 
+**transitions.dev** is a reference, not a library to import: its licence bars
+redistributing the transitions, and this template is public. Watch the demo,
+write the study, and rebuild it with our components and motion tokens. Never
+paste its CSS or timing values in. NumberPop (`@/components/ui/number-pop`) is
+the first one rebuilt this way.
+
+**Study a reference property by property.** Sample opacity, movement and blur
+separately over time; a reference rarely runs them on one curve. In a swap the
+outgoing element usually holds its opacity while it moves and fades only at the
+end, as the incoming one fades in. Fading both on a shared curve leaves two
+half-transparent elements stacked mid-swap.
+
 ## Dev server
 
 Sketches are phone prototypes, loaded over local Wi-Fi. `pnpm dev` already
@@ -199,15 +211,41 @@ installed, check [the reach-for table](#not-installed-reach-for-these-first).
   (`` `bg-${color}` ``) silently does nothing. Theme colors are also inlined
   rather than emitted as variables, so `var(--color-…)` can be undefined at
   runtime. Map each option to its full class string instead.
+- **`tabular-nums` only works if the font has tabular figures.** Inter does;
+  DM Sans, an earlier default, didn't, and the setting silently did nothing.
+  Before switching fonts, measure the digits with `tabular-nums` on, and show
+  the user the numerals themselves: working figures can still look wrong (Satoshi's
+  read as monospaced, so it was dropped). Where
+  digits change in place, still give each a fixed width (`w-[1ch]
+  text-center`, as NumberPop does), so a font swapped in on /typography can't
+  bring the layout shift back.
 - The scale is tuned per sketch on `/foundations` (shared base values),
-  `/typography` and `/spacing`, then baked with **Copy CSS**. Fonts: DM Sans
-  and DM Mono by default (`font-mono`, never a hardcoded mono stack); any
-  Google font can be swapped in on `/typography`.
+  `/typography` and `/spacing`, then baked with **Copy CSS**. Fonts: Inter
+  Variable (bundled, OFL) and DM Mono by default (`font-mono`, never a
+  hardcoded mono stack); any Google font can be swapped in on `/typography`.
+  Check a font's licence before bundling it: this repo is public, and many free
+  fonts (Fontshare's closed-source ones, for example) forbid committing their files.
 
 ### Motion
 
 Use the tokens in `src/lib/motion.ts` (`SPRING.*`, `SPRING_FAST.*`, `EASE.*`,
 `GSAP_EASE.*`, `DURATION.*`), never inline `{ stiffness, damping }`.
+
+#### Performance
+
+- **Compositor first.** Loop and move with `transform` and `opacity`. To
+  spin or slide a gradient, draw it once and move the layer; animating
+  `background`, `background-position` or `color` repaints every frame.
+- **Motion hands a full `transform` to the compositor** but runs independent
+  `x`/`y`/`rotate` on the main thread. For a long or heavy loop, animate the
+  whole `transform` string; `el.getAnimations()` shows whether it's on the
+  compositor.
+- **Decorative loops run only on screen:** gate them on `useInView`. To stop a
+  Motion loop, animate to an explicit rest value with `{ duration: 0 }`;
+  setting `animate` to `undefined` leaves it running.
+- **Never measure layout in a MutationObserver on `style`.** Motion writes
+  `style` every frame, so it becomes a forced layout per frame. Compare a
+  cheap string, or let a ResizeObserver report size.
 
 #### Reduced motion: know what the root misses
 
@@ -329,6 +367,8 @@ expected and doesn't count as editing a base file.
   re-splits on width changes and reverts on unmount; `onSplit` runs once, for the
   reveal. Animating units with `el.animate()` is imperative: gate it on
   `useReducedMotion()`.
+- **Numbers that change:** NumberFlow when a value counts or rolls; NumberPop
+  when a stat jumps to a new value and only the changed digits should pop.
 - **slot-text** has no reduced-motion handling: gate it on `useReducedMotion()`.
   NumberFlow and Torph (`respectReducedMotion`) handle it themselves.
 - **agentation** (dev-only, `Ctrl+Shift+F`): the user drops annotations on

@@ -40,6 +40,11 @@ const CHAPTERS: Chapter[] = [
         text: "A shadow system after Shadow Lab: /shadows tunes the seven elevation tiers as layered shadows, and a plate behind each squircle paints them with spread, traced to its outline",
       },
       { text: "kugiri for line, word and character reveals, through a useSplitText hook" },
+      {
+        text: "A pass against Motion's performance tier list: glow-effect spins on the compositor, decorative loops pause off screen, and the shadow plate no longer measures on every style write",
+      },
+      { text: "NumberPop, the first transition rebuilt from transitions.dev: changed digits lift away and pop in with an overshoot" },
+      { text: "Inter replaces DM Sans as the system font: working tabular figures, so tabular-nums finally holds digits still (Satoshi was tried first and dropped for its numerals)" },
     ],
   },
   {

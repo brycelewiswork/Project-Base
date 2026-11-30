@@ -87,7 +87,7 @@ function FontOption({
 }
 
 /** Searchable Google-font combobox with each option rendered in its own face,
- *  plus an individual reset back to the bundled DM Sans default. */
+ *  plus an individual reset back to the bundled default (Inter). */
 function FontCombobox({
   label,
   value,

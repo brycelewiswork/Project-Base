@@ -381,7 +381,7 @@ function DialkitCatalog() {
       token: { type: "palette", default: { family: 3, shade: 5 }, help: "Family (hue) + shade" },
       heading: {
         type: "fontPicker",
-        default: { fontId: "dm-sans", fontWeight: 500, fontSize: 22, textCase: "none", color: "#00E0FF", opacity: 70 },
+        default: { fontId: "inter", fontWeight: 500, fontSize: 22, textCase: "none", color: "#00E0FF", opacity: 70 },
         help: "Whole text style; 70% opacity → split chip",
       },
       grade: {

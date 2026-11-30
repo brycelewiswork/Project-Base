@@ -25,6 +25,7 @@ import agentation from "./agentation"
 import perfHud from "./perf-hud"
 import canvasToolbar from "./canvas-toolbar"
 import numberFlow from "./number-flow"
+import numberPop from "./number-pop"
 import torph from "./torph"
 import slotText from "./slot-text"
 import atropos from "./atropos"
@@ -56,7 +57,7 @@ export const DEMO_GROUPS: DemoGroup[] = [
   {
     id: "motion",
     label: "Motion",
-    demos: [motion, gsap, motionPrimitives, morphicons, numberFlow, torph, slotText, atropos],
+    demos: [motion, gsap, motionPrimitives, morphicons, numberFlow, numberPop, torph, slotText, atropos],
   },
   {
     id: "inputs",
