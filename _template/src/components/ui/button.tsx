@@ -59,12 +59,18 @@ function Button({
   size = "default",
   shadow,
   gradientBorder,
+  cornerRadius,
   ...props
 }: ButtonPrimitive.Props &
   VariantProps<typeof buttonVariants> & {
     shadow?: boolean | SquircleShadowKey | string
     /** Gradient border: `true` for the plugin's default, or plugin classes. */
     gradientBorder?: GradientBorderProp
+    /**
+     * Squircle radius in px, for a button whose shape isn't one of the sizes'
+     * (pair it with a matching `rounded-[…]` class). Defaults to the size's.
+     */
+    cornerRadius?: number
   }) {
   const button = (
     <ButtonPrimitive
@@ -73,7 +79,7 @@ function Button({
       render={(htmlProps) => (
         <Squircle
           as="button"
-          cornerRadius={radiusForButtonSize(size)}
+          cornerRadius={cornerRadius ?? radiusForButtonSize(size)}
           {...(htmlProps as React.ComponentProps<"button">)}
         />
       )}
