@@ -85,12 +85,19 @@ files above. If that's impossible, the fix belongs in Project-Base, so say so.
 
 ### When something goes wrong
 
-When a mistake gets fixed, write the lesson down in one line so it doesn't
-happen again. **A correction from the user is a lesson even when they don't say
-"add a rule"**: in the same turn, before moving on, write it down and tell them
-where it went. A lesson about this sketch goes in the sketch's `CLAUDE.md`
-under **Lessons**. A lesson about the shared system goes in Project-Base's
-`_template/CLAUDE.base.md`, so every sketch gets it on the next sync.
+A lesson is a mistake that would happen again: a rule about how to build that
+the user had to correct. Design direction for this sketch ("make it bigger",
+"try blue", "cut that line") is iteration, not a lesson; just do it.
+
+- Write a lesson in one line in the sketch's `CLAUDE.md` under **Lessons**, in
+  the same turn, without asking. Mention it in a few words; don't make a
+  moment of it.
+- A lesson about the shared system (a token, a component, a convention) gets a
+  `(shared)` tag on that line and stays in the sketch. Don't edit Project-Base,
+  or ask to, in the middle of sketch work.
+- When the user asks to send lessons back, move every `(shared)` line into
+  Project-Base's `_template/CLAUDE.base.md` in one go, then drop the tag from
+  the sketch's copy (or the line, once it's in the base).
 
 ### Building from a reference
 
@@ -326,7 +333,9 @@ expected and doesn't count as editing a base file.
   control panels**. Adding a control type = a store seam, a `case` in
   `components/Panel.tsx`, and a component built from `controlStyles.ts`. It's a
   floating panel at ≥768px and a bottom sheet below. Tune live, then bake values
-  into motion tokens or `index.css`.
+  into motion tokens or `index.css`. A choice among a fixed set of colors is shown
+  as swatches, never as a text dropdown of color names: give the `select`'s options
+  a `color`.
 - **Pretext** (`@chenglou/pretext`, hooks in `src/lib/pretext.ts`): measures text
   without reflow. Use it for text-driven heights (masonry, virtual lists),
   hugging bubbles (`<TightText>`), and springing to a predicted height

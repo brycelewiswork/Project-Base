@@ -1,13 +1,17 @@
 #!/usr/bin/env node
-// UserPromptSubmit hook: on every message, remind the agent that a correction
-// is a lesson to record, so capturing it never depends on remembering.
+// UserPromptSubmit hook: on every message, remind the agent how lessons work,
+// so capturing one never depends on remembering. Kept narrow on purpose: an
+// earlier, broader wording turned ordinary design feedback into lessons and
+// had sketches asking to edit Project-Base several times a session.
 // Output contract: JSON with hookSpecificOutput.additionalContext.
 const reminder = [
-  "Lessons rule: if this message corrects how something was built, or states how",
-  "things should work, record it as a one-line lesson before continuing, and say",
-  "where it went. Shared-system lessons go in Project-Base's _template/CLAUDE.base.md",
-  "(edit that file in the Project-Base repo, never a sketch's copy); sketch-only",
-  "lessons go in this sketch's CLAUDE.md under Lessons. If it's unclear which, ask.",
+  "Lessons rule: only if this message corrects a mistake that would happen again",
+  "(how something should be built, not design direction for this sketch like",
+  "'make it bigger' or 'try blue'), add one line under Lessons in this sketch's",
+  "CLAUDE.md without asking, and mention it in a few words. If it's about the",
+  "shared system, tag the line (shared) and stay in the sketch: don't edit",
+  "Project-Base or ask to. Shared lines move to Project-Base in one batch when",
+  "the user asks.",
 ].join(" ")
 
 process.stdout.write(

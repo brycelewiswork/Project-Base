@@ -14,8 +14,7 @@ it. Replace this paragraph.
 
 ## Lessons
 
-When something goes wrong in this sketch and gets fixed, add a one-line lesson
-here so it doesn't happen again. If the lesson is about the shared system (a
-token, a component, a convention) rather than this sketch, it belongs in
-Project-Base's `_template/CLAUDE.base.md`, so every sketch gets it on the next
-sync.
+One line per mistake that would happen again (not design direction). Tag a
+lesson about the shared system `(shared)`; those move to Project-Base's
+`_template/CLAUDE.base.md` in one batch when you ask, so every sketch gets
+them on its next sync.
