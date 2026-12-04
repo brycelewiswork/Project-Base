@@ -46,6 +46,8 @@ const CHAPTERS: Chapter[] = [
       { text: "NumberPop, the first transition rebuilt from transitions.dev: changed digits lift away and pop in with an overshoot" },
       { text: "Inter replaces DM Sans as the system font: working tabular figures, so tabular-nums finally holds digits still (Satoshi was tried first and dropped for its numerals)" },
       { text: "Lessons calm down: design feedback isn't a lesson, and shared lessons queue in the sketch as (shared) lines until you ask to send them back, instead of a Project-Base edit each time", commit: "b6896c2" },
+      { text: "/references: links to study and rebuild from, kept apart from libraries to install. A searchable, sortable table with tag chips and dates, tagged automatically as links come in" },
+      { text: "A core Input, for one line of text with an optional leading icon" },
     ],
   },
   {

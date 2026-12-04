@@ -31,6 +31,7 @@ This template ships a complete design system with interactive documentation page
 | **Inputs** | `/inputs` | Inputs & Controls — the shipping interface inputs (Select, Toggle, ToggleGroup, Tabs, Command, Slider) with live examples, alongside the dialkit tuning-control catalog. Leads with *which* to reach for |
 | **Icons** | `/icons` | Searchable Tabler icon browser |
 | **Demos** | `/demos` | Every installed library demonstrated — if it's not on this page, it doesn't belong in the template |
+| **References** | `/references` | Sites and articles to study and rebuild from, not install: a searchable, sortable table with tag chips, kind, date added, what was built from each, and a note where a licence limits copying. The list lives in `src/lib/references.ts` |
 
 ### The Ramp Studio (`/colors`)
 

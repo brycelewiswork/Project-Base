@@ -445,12 +445,25 @@ row when you recommend one that isn't here. Installing one means adding its
 | Resizable split panels | [`react-resizable-panels`](https://github.com/bvaughn/react-resizable-panels) |
 | Automated perf budgets / e2e in CI | [`@playwright/test`](https://playwright.dev/) (not for throwaway sketches; the Perf HUD covers everyday tuning) |
 
+## References: study, don't import
+
+Sites and articles to learn from, not to install or copy from, live in
+`src/lib/references.ts` and show on `/references`. Read one when it matches the
+task, rebuild what it shows with our components and tokens, and say which one
+you used. Respect each entry's note (transitions.dev's licence bars copying).
+When the user shares a link like this, add an entry there without being asked.
+Open the link and read it first, every time, so the description, kind and tags
+come from what's on the page, not from its name; note any licence or paid tier
+you find. Tag it yourself (reuse existing tags before inventing one; short, Capital
+Case), pick its kind, set `added` to today, and fill `usedIn` once something is
+built from it.
+
 ## System pages
 
 `/colors` (tokens + Ramp Studio), `/foundations` (fluid base values), `/typography`,
 `/spacing`, `/shadows` (elevation tiers), `/motion`, `/breakpoints`, `/grid`, `/clamp`, `/inputs` (shipping
 inputs vs dialkit controls, with every control type wired), `/icons`, `/demos`,
-`/changelog` (how Project-Base got here).
+`/references` (links to study, not install), `/changelog` (how Project-Base got here).
 They always show the nav; a sketch's own pages show it only when
 `SHOW_SKETCH_NAV` is `true` in `src/sketch-routes.tsx` (spawns set it `false`).
 Dialkit stays hidden until a sketch calls `useDialKit`.

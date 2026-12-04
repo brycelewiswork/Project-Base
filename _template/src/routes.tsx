@@ -1,4 +1,5 @@
 import {
+  IconBookmarks,
   IconShadow,
   IconBounceRight,
   IconTypography,
@@ -49,6 +50,7 @@ const Grid = lazyPage(() => import("@/pages/Grid"), "Grid")
 const Clamp = lazyPage(() => import("@/pages/Clamp"), "Clamp")
 const Icons = lazyPage(() => import("@/pages/Icons"), "Icons")
 const Changelog = lazyPage(() => import("@/pages/Changelog"), "Changelog")
+const References = lazyPage(() => import("@/pages/References"), "References")
 const Shadows = lazyPage(() => import("@/pages/Shadows"), "Shadows")
 const SliderPage = lazyPage(() => import("@/pages/components/SliderPage"), "SliderPage")
 const ButtonPage = lazyPage(() => import("@/pages/components/ButtonPage"), "ButtonPage")
@@ -92,6 +94,7 @@ const SYSTEM_ROUTES: RouteEntry[] = [
   { path: "/clamp",       label: "Clamp",   icon: IconRulerMeasure,    system: true, Component: Clamp },
   { path: "/inputs",      label: "Inputs",  icon: IconAdjustments,     system: true, Component: Inputs },
   { path: "/icons",       label: "Icons",   icon: IconIcons,           system: true, Component: Icons },
+  { path: "/references",  label: "References", icon: IconBookmarks,   system: true, Component: References },
   { path: "/changelog",   label: "Changelog", icon: IconHistory,       system: true, Component: Changelog },
 
   { path: "/components/badge",     label: "Badge",     icon: IconTag,                     group: "components", system: true, Component: BadgePage },

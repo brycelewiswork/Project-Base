@@ -13,6 +13,7 @@ import { useDialKit, gradientToCss } from "@/components/dialkit"
 import { fontStyle } from "@/components/dialkit/components/FontPickerControl"
 import { paletteHex } from "@/components/dialkit/components/PaletteControl"
 import { PageShell, PageHeader, Section } from "@/components/PageLayout"
+import { Input } from "@/components/ui/input"
 import { SQUIRCLE_RADIUS } from "@/components/squircle"
 import {
   Select,
@@ -80,6 +81,7 @@ export function Inputs() {
                 ["Switching between panes of content", "Tabs", "The options label content, not a value."],
                 ["Search across many actions", "Command", "Filterable; pairs with a ⌘K dialog."],
                 ["A number in a range", "Slider", "Documented in full on /components/slider."],
+                ["Text the user types", "Input", "One line; pass icon for a search glyph."],
               ].map(([want, reach, why]) => (
                 <tr key={want} className="border-b border-stroke-faint/60 last:border-0">
                   <td className="py-2 pr-inset-s align-top">{want}</td>
@@ -98,6 +100,7 @@ export function Inputs() {
       <ToggleDemo />
       <TabsDemo />
       <CommandDemo />
+      <InputDemo />
       <SliderDemo />
       <AngleDialDemo />
 
@@ -273,6 +276,30 @@ function CommandDemo() {
         Filtering is built in — <Code>CommandInput</Code> matches against each item's text content.
         Always give <Code>CommandEmpty</Code> real copy; it's the state people hit most while typing.
       </Note>
+    </Section>
+  )
+}
+
+function InputDemo() {
+  const [q, setQ] = useState("")
+  return (
+    <Section
+      title="Input"
+      description="One line of text. The squircle clip is on the wrapper, so focus shows as an inset ring there. 44px tall and 16px text on phones, so iOS doesn't zoom on focus."
+    >
+      <Row>
+        <Input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search"
+          aria-label="Search"
+          icon={<IconSearch />}
+          className="w-64"
+        />
+        <Readout>value: {q || "–"}</Readout>
+      </Row>
+      <Snippet>{`<Input type="search" value={q} onChange={(e) => setQ(e.target.value)} icon={<IconSearch />} />`}</Snippet>
     </Section>
   )
 }
