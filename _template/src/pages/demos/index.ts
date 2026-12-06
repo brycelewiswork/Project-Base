@@ -57,7 +57,7 @@ export const DEMO_GROUPS: DemoGroup[] = [
   {
     id: "motion",
     label: "Motion",
-    demos: [motion, gsap, motionPrimitives, morphicons, numberFlow, numberPop, torph, slotText, atropos],
+    demos: [motion, gsap, motionPrimitives, morphicons, atropos],
   },
   {
     id: "inputs",
@@ -70,7 +70,7 @@ export const DEMO_GROUPS: DemoGroup[] = [
     ],
   },
   { id: "charts", label: "Data and charts", demos: [recharts, visx] },
-  { id: "text", label: "Text", demos: [pretext, kugiri, skeleton] },
+  { id: "text", label: "Text", demos: [kugiri, slotText, torph, numberFlow, numberPop, pretext, skeleton] },
   {
     id: "rendering",
     label: "Rendering",

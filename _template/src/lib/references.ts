@@ -27,6 +27,15 @@ export type Reference = {
 
 export const REFERENCES: Reference[] = [
   {
+    name: "fglibs",
+    url: "https://fglibs.com/",
+    kind: "Site",
+    for: "Finding an animation or UI-effect library by describing how an interaction should feel",
+    tags: ["Motion", "Effects", "Directory"],
+    added: "2026-12-06",
+    note: "A curated directory of libraries, components and skills; also connects over MCP",
+  },
+  {
     name: "Beautiful UI",
     url: "https://www.beautifului.dev/",
     kind: "Library",

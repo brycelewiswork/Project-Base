@@ -48,6 +48,8 @@ const CHAPTERS: Chapter[] = [
       { text: "Lessons calm down: design feedback isn't a lesson, and shared lessons queue in the sketch as (shared) lines until you ask to send them back, instead of a Project-Base edit each time", commit: "b6896c2" },
       { text: "/references: links to study and rebuild from, kept apart from libraries to install. A searchable, sortable table with tag chips and dates, tagged automatically as links come in", commit: "fb8573c" },
       { text: "A core Input, for one line of text with an optional leading icon", commit: "fb8573c" },
+      { text: "fglibs on /references; slot-text's docs link now goes to textmotion.dev" },
+      { text: "Every text animation lives under Text on /demos: kugiri, slot-text, Torph, NumberFlow and NumberPop" },
     ],
   },
   {
