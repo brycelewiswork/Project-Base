@@ -9,8 +9,8 @@ once you change it.
 
 ## This sketch
 
-What it is, who it's for, and anything an agent should know before working on
-it. Replace this paragraph.
+What it is, who it's for, whether it targets phone or desktop, and anything
+an agent should know before working on it. Replace this paragraph.
 
 ## Lessons
 

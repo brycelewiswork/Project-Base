@@ -68,9 +68,12 @@ files above. If that's impossible, the fix belongs in Project-Base, so say so.
 
 ### Interaction
 
-- **Mobile first.** Everything works at 375px wide. Tap targets are at least
-  44×44px (pad the hit area if the visual is smaller). No horizontal scroll;
-  code blocks wrap.
+- **Phone and desktop.** Sketches are prototyped for both; the sketch's
+  `CLAUDE.md` says which it targets, and if it doesn't, ask. Whatever the
+  target, everything still works from 375px wide up: tap targets are at least
+  44×44px (pad the hit area if the visual is smaller), no horizontal scroll,
+  code blocks wrap. Don't rule out a desktop-only technique (cursor, hover
+  depth, wheel scroll) just because phones lack it; give phones a fallback.
 - **Nothing is hover-only.** Every hover affordance has a visible touch or
   keyboard equivalent.
 - **Nothing pops in.** A row, section or panel the user adds or removes animates
@@ -126,11 +129,12 @@ half-transparent elements stacked mid-swap.
 
 ## Dev server
 
-Sketches are phone prototypes, loaded over local Wi-Fi. `pnpm dev` already
-exposes a `Network:` URL (`server.host: true`).
+Sketches are phone or desktop prototypes. `pnpm dev` also exposes a
+`Network:` URL (`server.host: true`) so a phone on the same Wi-Fi can load it.
 
 When starting it:
-1. Give the **`Network:` URL** for the phone, never `localhost`.
+1. Give the **`Network:` URL** for a phone sketch; `localhost` is fine for a
+   desktop one.
 2. Mention once that the phone must be on the same Wi-Fi.
 3. If the phone can't connect, suspect the OS firewall blocking inbound Node
    (on Windows: "Allow on Private networks"). Don't suggest turning the firewall off.
@@ -151,7 +155,7 @@ manifest and icon.
 **Preview image.** Each sketch keeps one hero screenshot at its root named
 `_preview.png` — how the owner tells sketches apart in the folder. Refresh it when
 a meaningful chunk of work is done and the signature view looks presentable,
-at phone width (≈390×844) unless the sketch is desktop-first. One file,
+at the sketch's target size: phone (≈390×844) or desktop (≈1440×900). One file,
 overwritten; never a loading or half-built state.
 
 ## Verifying changes
