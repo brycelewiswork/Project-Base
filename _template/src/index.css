@@ -1261,6 +1261,21 @@
   to   { opacity: 1; }
 }
 
+/* Home Screen web app on iOS 26 (viewport-fit=cover + black-translucent, set in index.html): the viewport
+   starts one status bar short and nothing is painted past it, leaving a band at the bottom (WebKit 301108).
+   Sizing an app's own root can't fix it (screen.height, 100lvh, fixed inset-0 all stop at the short edge).
+   Once the page itself is as tall as the screen, iOS gives it the full viewport; the min() caps the growth at
+   one top inset. Browser tabs never match this query. Verified on an iPhone (q4-mobile-ia). */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html,
+  body {
+    height: 100vh;
+  }
+  html {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top)));
+  }
+}
+
 /* Reduced motion — the CSS half. <MotionConfig reducedMotion="user"> in main.tsx
    covers declarative motion; this covers CSS keyframes (skeleton pulse, the
    digit-* glyphs above, tw-animate, dialkit) and transitions.

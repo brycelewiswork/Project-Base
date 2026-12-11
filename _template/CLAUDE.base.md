@@ -134,6 +134,15 @@ Running several sketches at once: give each a fixed port with `PORT=5174 pnpm de
 or `PORT=5174` in `.env.local`, so phone bookmarks stay stable. Keep the port
 env-driven; don't hardcode one in `vite.config.ts`.
 
+**Home Screen web app.** `index.html` lets a sketch open full screen from the
+iPhone Home Screen (Share → Add to Home Screen), drawing under a translucent
+status bar: pad the top with `env(safe-area-inset-top)` and the bottom with
+`env(safe-area-inset-bottom)`. iOS 26 starts that viewport one status bar short
+and paints nothing below it; the fix lives on `html`/`body` in `index.css`
+(WebKit 301108). Don't size an app root from `screen.height` or `lvh` to fix a
+bottom band: nothing below the short edge is drawn. A sketch adds its own
+manifest and icon.
+
 **Preview image.** Each sketch keeps one hero screenshot at its root named
 `_preview.png` — how the owner tells sketches apart in the folder. Refresh it when
 a meaningful chunk of work is done and the signature view looks presentable,
