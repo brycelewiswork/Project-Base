@@ -101,18 +101,19 @@ export function ShadowPlate({ layers, target }: { layers: ShadowLayer[]; target:
           </filter>
         ))}
       </defs>
+      {/* WebKit crops a filter's and a mask's output to the bounding box of
+          the element they're on, ignoring the explicit region. A transparent
+          rect the size of the region stretches each box so the blur and spread
+          survive in Safari. */}
       <g mask={`url(#${id}-m)`}>
+        <rect {...region} fill="none" />
         {/* box-shadow paints its first layer on top; SVG paints in order. */}
         {visible
           .map((l, i) => (
-            <path
-              key={i}
-              d={d}
-              fill={l.color}
-              fillOpacity={l.opacity / 100}
-              transform={l.x || l.y ? `translate(${l.x} ${l.y})` : undefined}
-              filter={`url(#${id}-f${i})`}
-            />
+            <g key={i} transform={l.x || l.y ? `translate(${l.x} ${l.y})` : undefined} filter={`url(#${id}-f${i})`}>
+              <rect {...region} fill="none" />
+              <path d={d} fill={l.color} fillOpacity={l.opacity / 100} />
+            </g>
           ))
           .reverse()}
       </g>
