@@ -400,6 +400,10 @@ expected and doesn't count as editing a base file.
   [docs/html-in-canvas.md](../../Project-Base/docs/html-in-canvas.md) first.
   Never call `drawElementImage` every frame on a page with layout activity; it
   crashes the renderer. Draw on hover or on events, and always feature-detect.
+- **Glass in Safari and on iOS**: an SVG filter inside `backdrop-filter`
+  (`url(#…)`) runs only in Chromium; WebKit reads `-webkit-backdrop-filter`
+  and drops it, so fills built that way vanish on every iPhone browser. Give
+  WebKit a flat fallback color (IosGlass fits one from its fill ops).
 
 ## Claude API
 
