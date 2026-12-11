@@ -82,6 +82,11 @@ files above. If that's impossible, the fix belongs in Project-Base, so say so.
   with Reset, Randomize, presets and undo for free.
 - **Reduced motion** is mostly handled at the root; see
   [what it misses](#reduced-motion-know-what-the-root-misses).
+- **Light and dark follow the device.** Any appearance control offers
+  Automatic (`setTheme("system")`) beside Light and Dark, shows next-themes'
+  `theme` (not `resolvedTheme`), and nothing calls `setTheme` on its own. A
+  "start in light" effect saves Light to localStorage the first time it mounts,
+  and from then on the app ignores the phone's setting.
 
 ### When something goes wrong
 
@@ -404,6 +409,11 @@ expected and doesn't count as editing a base file.
   (`url(#…)`) runs only in Chromium; WebKit reads `-webkit-backdrop-filter`
   and drops it, so fills built that way vanish on every iPhone browser. Give
   WebKit a flat fallback color (IosGlass fits one from its fill ops).
+- **Soft shadows in Safari and on iOS**: WebKit crops an SVG filter's output
+  (an `feGaussianBlur` shadow) to the shape's bounding box, so the shadow shows
+  as a hard-edged rectangle. Draw soft shadows with CSS `filter: drop-shadow()`.
+  The browser pane is Chromium: check WebKit-only bugs in the iOS Simulator's
+  Safari against the local dev server.
 
 ## Claude API
 
