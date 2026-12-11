@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useDialKit, DialStore } from "@/components/dialkit"
 import { IconX } from "@tabler/icons-react"
 import { LiquidGlass } from "@/components/ui/liquid-glass"
+import { IosGlass } from "@/components/ui/ios-glass"
 import {
   GLASS_DEFAULTS,
   GLASS_MODES,
@@ -330,6 +331,64 @@ function ModeSection({
   )
 }
 
+// ── Figma glass ──────────────────────────────────────────────────────────--
+
+// IosGlass over the same backdrops: the Designbase "iOS Liquid Glass" variants as Figma draws them,
+// with no knobs. A medium panel, a small pill, and a small icon button tinted with the brand.
+function FigmaGlassTile({ backdrop }: { backdrop: Backdrop }) {
+  const isImage = !!backdrop.image
+  const tone = backdrop.theme
+  const text = tone === "dark" ? "text-white" : "text-neutral-900"
+  return (
+    <div
+      className={cn(
+        "relative flex items-center justify-center overflow-hidden rounded-2xl p-inset-l",
+        !isImage && backdrop.theme,
+        !isImage && backdrop.surface,
+        !isImage && "inset-ring-1 inset-ring-stroke-faint",
+      )}
+      style={
+        isImage
+          ? { backgroundColor: "#1f2937", backgroundImage: `url(${backdrop.image})`, backgroundSize: "cover", backgroundPosition: "center" }
+          : undefined
+      }
+    >
+      <div className="flex w-full max-w-[260px] flex-col gap-stack-s">
+        <IosGlass size="medium" radius={34} tone={tone} className={cn("flex h-28 items-end p-inset-m text-body font-medium", text)}>
+          Medium
+        </IosGlass>
+        <div className="flex items-center gap-2">
+          <IosGlass size="small" tone={tone} className={cn("flex h-11 flex-1 items-center justify-center text-control font-medium", text)}>
+            Small
+          </IosGlass>
+          <IosGlass size="small" tone={tone} accent="#8f55e5" className="flex size-11 items-center justify-center text-white">
+            <IconX size={20} stroke={2} />
+          </IosGlass>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function FigmaGlassSection() {
+  const groups: GlassTone[] = ["light", "dark"]
+  return (
+    <section className="space-y-stack-s">
+      <SectionHeader
+        title="Figma glass"
+        description="IosGlass from @/components/ui/ios-glass: the Designbase iOS Liquid Glass variants (small, medium, large, clear) built layer for layer from the Figma file, with no tuning. Use it when glass should match Figma; the presets above are for exploring."
+      />
+      {groups.map((tone) => (
+        <div key={tone} className="grid gap-gutter-s sm:grid-cols-2">
+          {BACKDROPS.filter((b) => b.theme === tone).map((b) => (
+            <FigmaGlassTile key={b.key} backdrop={b} />
+          ))}
+        </div>
+      ))}
+    </section>
+  )
+}
+
 // ── Page ─────────────────────────────────────────────────────────────────--
 
 type DialValues = {
@@ -565,6 +624,8 @@ export function LiquidGlassPage() {
           opacity={cfg.opacity}
         />
       ))}
+
+      <FigmaGlassSection />
 
       <section className="space-y-stack-s">
         <SectionHeader
