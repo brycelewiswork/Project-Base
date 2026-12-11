@@ -50,7 +50,7 @@ const CHAPTERS: Chapter[] = [
       { text: "A core Input, for one line of text with an optional leading icon", commit: "fb8573c" },
       { text: "fglibs on /references; slot-text's docs link now goes to textmotion.dev", commit: "20d02cb" },
       { text: "Every text animation lives under Text on /demos: kugiri, slot-text, Torph, NumberFlow and NumberPop", commit: "20d02cb" },
-      { text: "IosGlass, the Designbase iOS Liquid Glass built layer for layer from Figma: small, medium, large and clear, light and dark from the file's variables, with its fills as exact color math so blends see the backdrop. Shown under Figma glass on /components/liquid-glass" },
+      { text: "IosGlass, the Designbase iOS Liquid Glass built layer for layer from Figma: small, medium, large and clear, light and dark from the file's variables, with its fills as exact color math so blends see the backdrop. Shown under Figma glass on /components/liquid-glass", commit: "ec34242" },
     ],
   },
   {
